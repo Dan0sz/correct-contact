@@ -23,9 +23,9 @@ jobs:
 
       - name: Generate plugin artifact
         run: |
-          rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" release/ --delete --delete-excluded
-          cd "${GITHUB_WORKSPACE}/release" || exit
-          zip -r "${GITHUB_WORKSPACE}/edd-truemail.zip" .
+          rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/release/edd-truemail/" --delete --delete-excluded
+          cd "$RUNNER_TEMP/release" || exit
+          zip -r "${GITHUB_WORKSPACE}/edd-truemail.zip" edd-truemail
       - name: Upload release asset
         uses: actions/upload-release-asset@v1
         env:
