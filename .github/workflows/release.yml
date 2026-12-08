@@ -31,9 +31,10 @@ jobs:
 
       - name: Generate plugin artifact
         run: |
-          rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" release/ --delete --delete-excluded
-          cd "${GITHUB_WORKSPACE}/release" || exit
-          zip -r "${GITHUB_WORKSPACE}/correct-contact.zip" .
+          mkdir -p "$RUNNER_TEMP/release/correct-contact"
+          rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/release/correct-contact/" --delete --delete-excluded
+          cd "$RUNNER_TEMP/release" || exit
+          zip -r "${GITHUB_WORKSPACE}/correct-contact.zip" correct-contact
       - name: Upload release asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
