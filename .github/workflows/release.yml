@@ -23,6 +23,7 @@ jobs:
 
       - name: Generate plugin artifact
         run: |
+          mkdir -p "$RUNNER_TEMP/release/edd-truemail"
           rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/release/edd-truemail/" --delete --delete-excluded
           cd "$RUNNER_TEMP/release" || exit
           zip -r "${GITHUB_WORKSPACE}/edd-truemail.zip" edd-truemail
