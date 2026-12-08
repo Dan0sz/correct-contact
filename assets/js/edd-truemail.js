@@ -1,5 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
     var emailField = document.getElementById('edd-email');
+
+    // The checkout page has no form when the cart is empty.
+    if (!emailField) {
+        return;
+    }
+
     var message = document.createElement('div');
 
     message.classList.add('edd-truemail-message');
