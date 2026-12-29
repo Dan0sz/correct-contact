@@ -64,8 +64,9 @@ class Settings {
      */
     public function add_menu() {
         add_options_page(
-                __( 'Correct Contact | Email Validation for WordPress', 'correct-contact' ),
-                __( 'Correct Contact', 'correct-contact' ),
+                /* translators: %s: the plugin's name. */
+                sprintf( __( '%s | Email Validation for WordPress', 'correct-contact' ), self::get_plugin_name() ),
+                self::get_plugin_name(),
                 'manage_options',
                 'correct-contact',
                 [ $this, 'render_settings_page' ]
@@ -105,7 +106,11 @@ class Settings {
                 self::SETTINGS_FIELD_ADVANCED        => [
                         'section_id'    => 'cc_advanced_section',
                         'section_title' => __( 'Advanced Settings', 'correct-contact' ),
-                        'intro'         => '<p>' . __( 'CorrectContact validates email addresses on your own server: it checks that an address is spelled correctly, that its domain isn\'t a known typo (e.g. gmial.com) and that its domain can receive email.', 'correct-contact' ) . '</p><p>' . __( 'Email addresses never leave your site.', 'correct-contact' ) . '</p>',
+                        'intro'         => '<p>' . sprintf(
+                                        /* translators: %s: the plugin's name. */
+                                        __( '%s validates email addresses on your own server: it checks that an address is spelled correctly, that its domain isn\'t a known typo (e.g. gmial.com) and that its domain can receive email.', 'correct-contact' ),
+                                        self::get_plugin_name()
+                                ) . '</p><p>' . __( 'Email addresses never leave your site.', 'correct-contact' ) . '</p>',
                         'settings'      => [
                                 self::BLOCKED_DOMAINS => [
                                         'label'             => __( 'Blocked Domains', 'correct-contact' ),
@@ -178,6 +183,20 @@ class Settings {
                 );
             }
         }
+    }
+
+    /**
+     * The plugin's name, as shown in the admin.
+     *
+     * @return string
+     */
+    public static function get_plugin_name() {
+        /**
+         * The plugin's name, as shown in the admin, e.g. "Correct Contact Pro" once Pro is active.
+         *
+         * @param string $name
+         */
+        return apply_filters( 'correct_contact_plugin_name', __( 'Correct Contact', 'correct-contact' ) );
     }
 
     /**
