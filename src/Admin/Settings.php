@@ -323,9 +323,9 @@ class Settings {
      * @param string $checkbox_class CSS class for checkboxes.
      * @param bool $show_select_all Whether to show "Select all" checkbox.
      * @param string $select_all_id ID for "Select all" checkbox.
-     * @param array $enabled_list List of enabled integrations (for conditional disabling).
+     * @param array|null $enabled_list The keys that can be selected (scan sources); null for the one-click integrations.
      */
-    private function render_checkbox_list( $list, $args, $saved_values, $checkbox_class = '', $show_select_all = false, $select_all_id = '', $enabled_list = [] ) {
+    private function render_checkbox_list( $list, $args, $saved_values, $checkbox_class = '', $show_select_all = false, $select_all_id = '', $enabled_list = null ) {
         echo '<div class="cc-checkbox-list">';
 
         // Add "Select all" checkbox if requested
@@ -344,7 +344,7 @@ class Settings {
             echo '<ul style="margin: 5px 0 15px 0;">';
 
             foreach ( $plugins as $plugin_key => $plugin_label ) {
-                if ( ! empty( $enabled_list ) ) {
+                if ( is_array( $enabled_list ) ) {
                     // For scan sources: disable if not in enabled list
                     $disabled = in_array( $plugin_key, $enabled_list, true ) ? '' : 'disabled';
                 } else {
@@ -415,16 +415,12 @@ class Settings {
      * Render scan sources field with checkboxes for enabled integrations.
      */
     public function render_scan_sources_field( $args ) {
-        // Get enabled integrations from General tab
-        $enabled_integrations = Options::get( self::ONE_CLICK_INTEGRATIONS );
-        $enabled_integrations = is_array( $enabled_integrations ) ? $enabled_integrations : [];
-
         /**
-         * The scan sources that can be selected: by default, the enabled one-click integrations.
+         * The scan sources that can be selected. Bulk Validation is a Pro feature, so none by default.
          *
          * @param string[] $enabled_sources Scan source keys.
          */
-        $enabled_sources = apply_filters( 'correct_contact_enabled_scan_sources', $enabled_integrations );
+        $enabled_sources = apply_filters( 'correct_contact_enabled_scan_sources', [] );
 
         // Get saved scan sources
         $saved_values = Options::get( self::SCAN_SOURCES );
