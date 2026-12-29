@@ -426,6 +426,30 @@ class Settings {
     }
 
     /**
+     * The sources of a Bulk Validation result, each linked to its record.
+     *
+     * @param array $row     A result: with 'sources', or with a single 'source' and 'edit_url'.
+     * @param array $sources Scan source labels, by key.
+     *
+     * @return string HTML.
+     */
+    private function get_source_links( $row, $sources ) {
+        $row_sources = $row['sources'] ?? [ [ 'source' => $row['source'] ?? '', 'edit_url' => $row['edit_url'] ?? '' ] ];
+        $positions   = array_flip( array_keys( $sources ) );
+
+        // In the order of the scan sources list, so e.g. Users always comes first.
+        usort( $row_sources, function ( $source, $other ) use ( $positions ) {
+            return ( $positions[ $source['source'] ] ?? PHP_INT_MAX ) <=> ( $positions[ $other['source'] ] ?? PHP_INT_MAX );
+        } );
+
+        return implode( ', ', array_map( function ( $source ) use ( $sources ) {
+            $label = esc_html( $sources[ $source['source'] ] ?? $source['source'] );
+
+            return empty( $source['edit_url'] ) ? $label : '<a href="' . esc_url( $source['edit_url'] ) . '">' . $label . '</a>';
+        }, $row_sources ) );
+    }
+
+    /**
      * Render scan sources field with checkboxes for enabled integrations.
      */
     public function render_scan_sources_field( $args ) {
@@ -470,8 +494,10 @@ class Settings {
          * The results of the last Bulk Validation, provided by CorrectContact Pro.
          *
          * @param null|array $results null if there's no Bulk Validation, else [ 'rows' => [ [ 'email' => string,
-         *                            'source' => string (a scan source key), 'status' => 'valid'|'invalid'|'unknown',
-         *                            'edit_url' => string ], … ], 'total' => int ].
+         *                            'status' => 'valid'|'invalid'|'unknown', 'sources' => [ [ 'source' => string (a
+         *                            scan source key), 'edit_url' => string ], … ] ], … ], 'total' => int ]: one row per
+         *                            email address. A row with a single 'source' and 'edit_url' instead of 'sources'
+         *                            works too.
          * @param array      $args    [ 'orderby' => 'email'|'source'|'status'|'', 'order' => 'asc'|'desc', 'paged' => int,
          *                            'per_page' => int ].
          */
@@ -572,15 +598,11 @@ class Settings {
                     ?>
                     <tr>
                         <td class="column-email column-primary">
-                            <?php if ( ! empty( $row['edit_url'] ) ) : ?>
-                                <a href="<?php echo esc_url( $row['edit_url'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a>
-                            <?php else : ?>
-                                <?php echo esc_html( $row['email'] ); ?>
-                            <?php endif; ?>
+                            <?php echo esc_html( $row['email'] ); ?>
                             <?php // On narrow screens, WordPress hides the other columns until this is clicked. ?>
                             <button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Show more details' ); ?></span></button>
                         </td>
-                        <td class="column-source" data-colname="<?php echo esc_attr( $columns['source'] ); ?>"><?php echo esc_html( $sources[ $row['source'] ] ?? $row['source'] ); ?></td>
+                        <td class="column-source" data-colname="<?php echo esc_attr( $columns['source'] ); ?>"><?php echo wp_kses_post( $this->get_source_links( $row, $sources ) ); ?></td>
                         <td class="column-status cc-status-<?php echo esc_attr( $row['status'] ); ?>" data-colname="<?php echo esc_attr( $columns['status'] ); ?>"><?php echo esc_html( $statuses[ $row['status'] ] ?? $row['status'] ); ?></td>
                     </tr>
                 <?php endforeach; ?>
