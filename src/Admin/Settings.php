@@ -88,13 +88,13 @@ class Settings {
                                 self::ONE_CLICK_INTEGRATIONS => [
                                         'label'             => __( 'One-click integrations (Pro)', 'correct-contact' ),
                                         'callback'          => [ $this, 'render_integrations_field' ],
-                                        'desc'              => __( 'Automatically enable email validation for supported plugins. No manual configuration required — just enable and go. Available in CorrectContact Pro.', 'correct-contact' ),
+                                        'desc'              => __( 'Automatically enable email validation for supported plugins. No manual configuration required — just enable and go.', 'correct-contact' ) . $this->get_pro_notice(),
                                         'sanitize_callback' => null,
                                 ],
                                 self::BLOCK_SUBMIT           => [
                                         'label'             => __( 'Prevent Submit on Failure (Pro)', 'correct-contact' ),
                                         'callback'          => [ $this, 'render_checkbox_field' ],
-                                        'desc'              => __( 'If enabled, users won’t be able to submit a form or complete a purchase when using one-click integrations if the email address fails validation. Timeouts fail silently. Available in CorrectContact Pro.', 'correct-contact' ),
+                                        'desc'              => __( 'If enabled, users won’t be able to submit a form or complete a purchase when using one-click integrations if the email address fails validation. Timeouts fail silently.', 'correct-contact' ) . $this->get_pro_notice(),
                                         'sanitize_callback' => null,
                                         'disabled'          => ! defined( 'CORRECT_CONTACT_PRO' ),
                                 ],
@@ -121,7 +121,7 @@ class Settings {
                                 self::SCAN_SOURCES       => [
                                         'label'             => __( 'Scan Sources (Pro)', 'correct-contact' ),
                                         'callback'          => [ $this, 'render_scan_sources_field' ],
-                                        'desc'              => __( 'Select which integrations you want to scan. Available in CorrectContact Pro.', 'correct-contact' ),
+                                        'desc'              => __( 'Select which integrations you want to scan.', 'correct-contact' ) . $this->get_pro_notice(),
                                         'sanitize_callback' => null,
                                 ],
                                 self::VALIDATION_RESULTS => [
@@ -169,6 +169,20 @@ class Settings {
                 );
             }
         }
+    }
+
+    /**
+     * The notice after the descriptions of Pro features.
+     *
+     * @return string
+     */
+    private function get_pro_notice() {
+        /**
+         * The notice after the descriptions of Pro features, e.g. empty once Pro is active.
+         *
+         * @param string $notice
+         */
+        return apply_filters( 'correct_contact_pro_notice', ' ' . __( 'Available in CorrectContact Pro.', 'correct-contact' ) );
     }
 
     /**
