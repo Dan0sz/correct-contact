@@ -1,6 +1,6 @@
 # Correct Contact for WordPress
 
-**Privacy-first email validation for WordPress. Validate emails in real-time using your own infrastructure.**
+**Privacy-first email validation for WordPress. Validate emails in real-time on your own WordPress server.**
 
 [![WordPress Plugin Version](https://img.shields.io/badge/version-1.1.8-blue.svg)](https://github.com/Dan0sz/correct-contact)
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D7.2-8892BF.svg)](https://php.net/)
@@ -13,7 +13,7 @@
 
 **Stop losing customers to typos—without compromising their privacy.**
 
-Correct Contact is the **only WordPress email validation plugin** that runs entirely on **your own infrastructure**. No third-party services. No data sharing. No API limits. Just fast, reliable email
+Correct Contact validates email addresses **in PHP, on your own WordPress server**. No third-party services. No data sharing. No API limits. No setup. Just activate it, and you get fast email
 validation that respects your users' privacy.
 
 ### Why Privacy Matters
@@ -27,10 +27,10 @@ Traditional email validation services send your customers' email addresses to ex
 
 **Correct Contact is different:**
 
-- ✅ **Your infrastructure** - Validation server runs in your DigitalOcean account
-- ✅ **Your data** - Customer emails never leave your control
+- ✅ **Your server** - Validation runs inside WordPress, on the server your site already uses
+- ✅ **Your data** - Customer emails never leave your site
 - ✅ **Your rules** - Full ownership and compliance
-- ✅ **Unlimited validations** - No per-validation fees or usage limits
+- ✅ **Unlimited validations** - No account, no costs, no per-validation fees or usage limits
 
 ---
 
@@ -62,8 +62,8 @@ Real-time validation with instant visual feedback catches typos **before** users
 
 - Instant feedback as users type
 - Asynchronous validation (doesn't block forms)
-- Validates syntax, domain, and mailbox
-- Graceful timeout handling
+- Validates syntax, blocked/mistyped domains, and whether the domain can receive email
+- Graceful failure handling
 
 ### Seamless Integration
 
@@ -79,18 +79,18 @@ Real-time validation with instant visual feedback catches typos **before** users
 - Customize validation behavior
 - Advanced settings for power users
 
-### Automated Setup
+### Zero Setup
 
-- One-click DigitalOcean integration
-- Automatic server provisioning
-- Guided setup wizard
+- Activate the plugin and it works
+- No external service, account or API token
+- No server or infrastructure to run
 - No technical expertise required
 
 ### Developer-Friendly
 
 - Clean, modern PHP codebase
 - PSR-4 autoloading with Composer
-- Extensible architecture
+- Extensible architecture (e.g. the `correct_contact_blocked_domains` filter)
 - Well-documented code
 - WordPress Coding Standards compliant
 
@@ -100,16 +100,14 @@ Real-time validation with instant visual feedback catches typos **before** users
 
 **No per-validation fees. No usage limits. No surprises.**
 
-| Service             | Cost           | Validations      |
-|---------------------|----------------|------------------|
-| **Correct Contact** | **~$10/month** | **Unlimited**    |
-| ZeroBounce          | $16/month      | 2,000            |
-| NeverBounce         | $10            | 1,000 (one-time) |
-| Hunter.io           | $49/month      | 5,000            |
+| Service             | Cost      | Validations      |
+|---------------------|-----------|------------------|
+| **Correct Contact** | **Free**  | **Unlimited**    |
+| ZeroBounce          | $16/month | 2,000            |
+| NeverBounce         | $10       | 1,000 (one-time) |
+| Hunter.io           | $49/month | 5,000            |
 
-You pay only for your DigitalOcean infrastructure (~$10/month for a basic droplet). That's it. Validate 10 emails or 10,000 emails—the cost stays the same.
-
-**New to DigitalOcean?** New accounts receive **$200 in free credit** for 60 days—more than enough to test the plugin risk-free.
+Validation runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
 
 ---
 
@@ -119,7 +117,8 @@ You pay only for your DigitalOcean infrastructure (~$10/month for a basic drople
 
 - PHP 7.2 or higher
 - WordPress 5.0 or higher
-- A DigitalOcean account (free to create)
+- DNS lookups allowed on your server (standard on virtually all hosts)
+- Optional: the PHP `intl` extension, for internationalized domain names (e.g. `jan@bücher.de`)
 
 ### Quick Start
 
@@ -132,27 +131,15 @@ You pay only for your DigitalOcean infrastructure (~$10/month for a basic drople
    wp plugin install correct-contact --activate
    ```
 
-2. **Run the setup wizard**
+2. **Done!**
+    - Real-time validation is now active on every `input[type="email"]` field on your site
+    - There's nothing to set up: no account, no API token, no server
+
+3. **Optional: fine-tune**
     - Navigate to **Settings > Correct Contact**
-    - Follow the guided setup wizard
-    - The wizard will create your validation server automatically
-
-3. **Configure email fields**
-    - Add CSS selectors for email fields to validate
+    - Change the CSS selectors for the email fields to validate
     - Example: `#email, .email-field, input[type="email"]`
-
-4. **Done!**
-    - Real-time validation is now active on your site
-
-### Manual Setup (Advanced)
-
-If you already have a Truemail instance:
-
-1. Skip the setup wizard
-2. Navigate to **Settings > Correct Contact > Advanced**
-3. Enter your Truemail instance URL
-4. Enter your access token
-5. Save settings
+    - Add your own Blocked Domains under **Advanced**
 
 ---
 
@@ -165,9 +152,9 @@ WordPress Site
     ↓
 Correct Contact Plugin
     ↓ (AJAX request)
-Your Truemail Server (DigitalOcean)
+Your WordPress Server (PHP)
     ↓ (validation)
-DNS/SMTP Checks
+Syntax, Blocked Domains & DNS Checks
     ↓ (result)
 Real-time Feedback to User
 ```
@@ -176,17 +163,19 @@ Real-time Feedback to User
 
 1. **User types email** - JavaScript captures input
 2. **AJAX request** - Sent to WordPress
-3. **Truemail validation** - Your server validates the email
-4. **Result cached** - Stored in WordPress transient (10 minutes)
+3. **Validation** - Your WordPress server validates the email in PHP
+4. **Result cached** - Stored in WordPress transient (10 minutes); DNS results are cached separately (a day, failed lookups 15 minutes)
 5. **Visual feedback** - User sees checkmark or warning
 
 ### Validation Checks
 
-Powered by [Truemail](https://truemail-rb.org/), the plugin performs:
+The plugin performs:
 
-- **Syntax validation** - RFC-compliant email format checking
-- **DNS validation** - Verifies domain exists and has MX records
-- **SMTP validation** - Confirms mailbox exists (when possible)
+- **Syntax validation** - Email format checking with PHP's `filter_var()`. Internationalized addresses (e.g. `jan@bücher.de`) are supported via punycode when the `intl` extension is available
+- **Blocked domains** - Rejects common typos of free email providers' domains (`gmial.com`, `hotmial.com`, `outlok.com`, `yahoo.co`, …) plus your own Blocked Domains. Developers can change the list with the `correct_contact_blocked_domains` filter
+- **DNS validation** - Verifies the domain can receive email: it looks up MX records, falls back to A/AAAA records (RFC 5321), and rejects a null MX (RFC 7505)
+
+**What it doesn't check:** whether the mailbox itself exists. Most hosts block outgoing port 25 and many mail servers accept any address, so SMTP mailbox checks are unreliable and slow. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
 
 ---
 
@@ -196,28 +185,30 @@ Powered by [Truemail](https://truemail-rb.org/), the plugin performs:
 
 **Fields to Validate**
 
-- Add CSS selectors for email fields (comma-separated)
+- Add CSS selectors for email fields
+- Default: `input[type="email"]`
 - Example: `#edd-email, #billing_email, .contact-email`
 - Supports classes, IDs, and attribute selectors
 
-**Prevent Purchase on Failure**
+**One-click Integrations (Pro)**
 
-- Enable to block WooCommerce/EDD checkout on validation failure
+- Automatically enable email validation for supported plugins
+
+**Prevent Submit on Failure (Pro)**
+
+- Enable to block form submission or checkout on validation failure
 - Fails silently on timeout (doesn't block legitimate users)
 
 ### Advanced Settings
 
-**Access Token**
+**Blocked Domains**
 
-- Your Truemail instance access token
-- Generated during setup wizard
-- Can be manually configured
+- Email addresses on these domains are rejected, in addition to the built-in list of common typos of free email providers' domains
+- One domain per line
 
-**Application URL**
+### Bulk Validation (Pro)
 
-- Your Truemail instance URL
-- Example: `https://your-app.ondigitalocean.app`
-- Automatically configured by setup wizard
+- Scan email addresses used by WordPress and enabled one-click integrations and validate them in bulk
 
 ---
 
@@ -225,18 +216,17 @@ Powered by [Truemail](https://truemail-rb.org/), the plugin performs:
 
 ### Data Privacy
 
-- **No third-party services** - Validation happens on your infrastructure
-- **No data sharing** - Customer emails never sent to external APIs
+- **No third-party services** - Validation happens on your own WordPress server
+- **No data sharing** - Customer emails never leave your site. The only outside traffic is a DNS lookup of the domain (not the address)
 - **No tracking** - Plugin doesn't collect analytics or usage data
 - **Full control** - You own and control all validation data
 
 ### GDPR Compliance
 
-Since validation happens on your own infrastructure, customer data never leaves your control. This makes GDPR compliance much simpler compared to third-party validation services.
+Since validation happens on your own WordPress server, email addresses never leave your site, and there's no third party processing them. Correct Contact is GDPR-friendly by design, which makes compliance much simpler compared to third-party validation services.
 
 ### Security Features
 
-- **Token-based authentication** - Secure API communication
 - **Nonce verification** - CSRF protection on all AJAX requests
 - **Capability checks** - Admin functions require `manage_options`
 - **Input sanitization** - All user input properly sanitized
@@ -273,19 +263,11 @@ correct-contact/
 │   └── images/           # Icons and images
 ├── src/
 │   ├── Admin/            # Admin interface
-│   │   ├── Notice.php    # Admin notices
-│   │   ├── Settings.php  # Settings page
-│   │   └── Wizard/       # Setup wizard
-│   │       └── Ajax.php  # Wizard AJAX handlers
-│   ├── Compatibility/    # Platform integrations
-│   │   ├── EDD.php       # Easy Digital Downloads
-│   │   └── WooCommerce.php
+│   │   └── Settings.php  # Settings page
 │   ├── Ajax.php          # Frontend AJAX handlers
-│   ├── Client.php        # Truemail API client
-│   ├── Compatibility.php # Base compatibility class
-│   ├── Helper.php        # Helper functions
 │   ├── Options.php       # Options management
-│   └── Plugin.php        # Main plugin class
+│   ├── Plugin.php        # Main plugin class
+│   └── Validator.php     # Email validation (syntax, blocked domains, DNS)
 ├── vendor/               # Composer dependencies
 ├── composer.json         # Composer configuration
 ├── correct-contact.php   # Plugin entry point
@@ -326,7 +308,6 @@ Found a bug? Have a feature request?
 ### Setup Guides
 
 - [Getting Started](https://correct.contact/docs/getting-started/)
-- [DigitalOcean Setup](https://correct.contact/docs/digitalocean-setup/)
 - [Configuration Guide](https://correct.contact/docs/configuration/)
 
 ### Integration Guides
@@ -373,14 +354,14 @@ Catch typos in contact forms to ensure you can reach out to leads.
 
 | Feature             | Correct Contact        | Third-Party Services      |
 |---------------------|------------------------|---------------------------|
-| **Privacy**         | ✅ Your infrastructure  | ❌ External APIs           |
+| **Privacy**         | ✅ Your own server      | ❌ External APIs           |
 | **GDPR Compliance** | ✅ Full control         | ⚠️ Third-party processing |
-| **Cost**            | ✅ ~$10/month unlimited | ❌ Per-validation fees     |
+| **Cost**            | ✅ Free, unlimited      | ❌ Per-validation fees     |
 | **Usage Limits**    | ✅ None                 | ❌ Monthly caps            |
 | **Vendor Lock-In**  | ✅ None                 | ❌ Dependent on service    |
 | **Data Ownership**  | ✅ 100% yours           | ❌ Shared with vendor      |
-| **Setup**           | ✅ Automated wizard     | ⚠️ API key only           |
-| **Reliability**     | ✅ Your control         | ⚠️ Service dependent      |
+| **Setup**           | ✅ None, just activate  | ⚠️ Account + API key      |
+| **Reliability**     | ✅ No external service  | ⚠️ Service dependent      |
 
 ### vs. No Validation
 
@@ -397,14 +378,14 @@ Catch typos in contact forms to ensure you can reach out to leads.
 
 ### Validation Speed
 
-- **Average validation time**: 200-500ms
+- **Validation time**: Milliseconds (plus the AJAX round trip)
 - **Cached results**: Instant (stored for 10 minutes)
-- **Timeout threshold**: 15 seconds
-- **Graceful degradation**: Forms work even if validation fails
+- **DNS cache**: A day per domain (failed lookups: 15 minutes)
+- **Graceful degradation**: Forms work even if validation fails (e.g. when DNS lookups don't work on the server)
 
 ### Resource Usage
 
-- **Server load**: Minimal (validation offloaded to Truemail)
+- **Server load**: Minimal (a syntax check, a list lookup and a cached DNS query)
 - **Database queries**: None (uses WordPress transients)
 - **JavaScript size**: ~3KB (minified)
 - **CSS size**: ~1KB (minified)
@@ -417,19 +398,18 @@ Catch typos in contact forms to ensure you can reach out to leads.
 
 **Validation not working**
 
-- Check that your Truemail server is running
-- Verify access token and app URL in settings
+- Check that the CSS selectors in **Fields to Validate** match your email fields
 - Check browser console for JavaScript errors
+- Check that your server can do DNS lookups. If it can't, the check fails silently and users can still submit
 
-**Setup wizard fails**
+**A valid address is rejected**
 
-- Ensure DigitalOcean API token has correct permissions
-- Check that payment method is added to DigitalOcean account
-- Try selecting a different datacenter region
+- Check whether its domain is in your **Blocked Domains** (Settings > Correct Contact > Advanced)
+- Check that the domain has MX (or A/AAAA) records
 
 **Forms still submit with invalid emails**
 
-- Ensure "Prevent Purchase on Failure" is enabled
+- Ensure "Prevent Submit on Failure" (Pro) is enabled
 - Check that CSS selectors match your email fields
 - Verify WooCommerce/EDD integration is active
 
@@ -453,11 +433,6 @@ This plugin is licensed under the [GNU General Public License v2.0 or later](htt
 ---
 
 ## 🙏 Credits
-
-### Powered By
-
-- **[Truemail](https://truemail-rb.org/)** - Open-source email validation library
-- **[DigitalOcean](https://www.digitalocean.com/)** - Cloud infrastructure provider
 
 ### Developed By
 

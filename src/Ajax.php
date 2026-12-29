@@ -42,10 +42,13 @@ class Ajax {
 	 * @throws InvalidArgument
 	 */
 	public function verify() {
-		$email    = isset( $_POST['email'] ) ? sanitize_email( $_POST['email'] ) : false;
-		$client   = new Client();
-		$result   = $client->verify( $email );
-		$response = [
+		// Not sanitize_email(): it strips the non-ASCII characters of internationalized addresses.
+		// Not sanitize_text_field() either: it strips %XX sequences, which are valid in the local part. Validator rejects
+		// what isn't a valid address, and the address isn't output.
+		$email     = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? trim( wp_unslash( $_POST['email'] ) ) : '';
+		$validator = new Validator();
+		$result    = $validator->verify( $email );
+		$response  = [
 			'code'    => $result['code'],
 			'success' => false,
 		];
@@ -59,7 +62,7 @@ class Ajax {
 		}
 		
 		if ( ! $result['success'] && $result['code'] === 408 ) {
-			$response['message'] = __( 'Request timed out.', 'correct-contact' );
+			$response['message'] = __( 'We couldn\'t check your email address right now.', 'correct-contact' );
 		}
 		
 		if ( $result['success'] && $result['code'] === 200 ) {
@@ -67,12 +70,15 @@ class Ajax {
 			$response['success'] = true;
 		}
 		
-		$transient_label = sprintf( self::TRANSIENT_LABEL, preg_replace( '/\W/', '_', $email ) );
+		// Pro looks it up by the sanitized address. That strips the non-ASCII characters of internationalized addresses, so
+		// those aren't stored: their key could belong to another address.
+		$key_email       = sanitize_email( $email );
+		$transient_label = sprintf( self::TRANSIENT_LABEL, preg_replace( '/\W/', '_', $key_email ) );
 		
 		/**
 		 * Store result in a transient for 10 minutes, so it doesn't slow down the checkout process.
 		 */
-		if ( ! empty( $email ) ) {
+		if ( $key_email !== '' && $key_email === $email ) {
 			set_transient( $transient_label, $response, 600 );
 		}
 		

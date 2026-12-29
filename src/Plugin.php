@@ -19,7 +19,6 @@ class Plugin {
 	 * @return void
 	 */
 	public function __construct() {
-		new Admin\Notice();
 		new Admin\Settings();
 		new Ajax();
 		

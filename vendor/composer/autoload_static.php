@@ -4,17 +4,17 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6fb779b3fefaa0738891d888702c96b1
+class ComposerStaticInitCorrectContact
 {
     public static $prefixLengthsPsr4 = array (
-        'C' =>
+        'C' => 
         array (
             'CorrectContact\\' => 15,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'CorrectContact\\' =>
+        'CorrectContact\\' => 
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
@@ -27,9 +27,9 @@ class ComposerStaticInit6fb779b3fefaa0738891d888702c96b1
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit6fb779b3fefaa0738891d888702c96b1::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit6fb779b3fefaa0738891d888702c96b1::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit6fb779b3fefaa0738891d888702c96b1::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitCorrectContact::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitCorrectContact::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitCorrectContact::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -10,15 +10,10 @@
 
 namespace CorrectContact\Admin;
 
-use CorrectContact\Helper;
 use CorrectContact\Options;
 
 class Settings {
     const OPTION_NAME = Options::OPTION_NAME;
-
-    const ACCESS_TOKEN = 'access_token';
-
-    const APP_URL = 'app_url';
 
     const FIELD_SELECTORS = 'field_selectors';
 
@@ -26,9 +21,7 @@ class Settings {
 
     const BLOCK_SUBMIT = 'pro_block_submit';
 
-    const DO_TOKEN = 'do_token';
-
-    const REGION = 'region';
+    const BLOCKED_DOMAINS = 'blocked_domains';
 
     const SETTINGS_FIELD_GENERAL = 'cc-general-settings';
 
@@ -40,10 +33,6 @@ class Settings {
 
     const VALIDATION_RESULTS = 'validation_results';
 
-    const SETUP_COMPLETED = 'cc_setup_completed';
-
-    const SETUP_SKIPPED = 'cc_setup_skipped';
-
     /** @var string */
     private $active_tab = '';
 
@@ -52,8 +41,6 @@ class Settings {
      */
     public function __construct() {
         $this->active_tab = isset( $_GET['tab'] ) ? sanitize_text_field( $_GET['tab'] ) : self::SETTINGS_FIELD_GENERAL;
-
-        new Wizard\Ajax();
 
         add_action( 'admin_menu', [ $this, 'add_menu' ] );
         add_action( 'admin_init', [ $this, 'register_settings' ] );
@@ -116,29 +103,13 @@ class Settings {
                 self::SETTINGS_FIELD_ADVANCED        => [
                         'section_id'    => 'cc_advanced_section',
                         'section_title' => __( 'Advanced Settings', 'correct-contact' ),
-                        'intro'         => '<p>' . __( 'CorrectContact validates email addresses using a Truemail service.', 'correct-contact' ) . '</p><p>' . __( 'For most users, this service is created automatically during setup.', 'correct-contact' ) . ' ' . __( 'Advanced users can configure a custom Truemail server here.', 'correct-contact' ) . '</p>',
+                        'intro'         => '<p>' . __( 'CorrectContact validates email addresses on your own server: it checks that an address is spelled correctly, that its domain isn\'t a known typo (e.g. gmial.com) and that its domain can receive email.', 'correct-contact' ) . '</p><p>' . __( 'Email addresses never leave your site.', 'correct-contact' ) . '</p>',
                         'settings'      => [
-                                self::ACCESS_TOKEN  => [
-                                        'label'             => __( 'Access Token', 'correct-contact' ),
-                                        'callback'          => [ $this, 'render_text_field' ],
-                                        'desc'              => Helper::is_setup_completed() ? __( 'Your Access Token is generated and managed automatically.', 'correct-contact' ) : __( 'Enter the access token used to authenticate with the Truemail service.',
-                                                'correct-contact' ),
+                                self::BLOCKED_DOMAINS => [
+                                        'label'             => __( 'Blocked Domains', 'correct-contact' ),
+                                        'callback'          => [ $this, 'render_textarea_field' ],
+                                        'desc'              => __( 'Email addresses on these domains are rejected, in addition to common typos of free email providers\' domains. One domain per line.', 'correct-contact' ),
                                         'sanitize_callback' => null,
-                                        'disabled'          => Helper::is_setup_completed() && Options::get( self::ACCESS_TOKEN ),
-                                ],
-                                self::APP_URL       => [
-                                        'label'             => __( 'Application URL', 'correct-contact' ),
-                                        'callback'          => [ $this, 'render_text_field' ],
-                                        'desc'              => Helper::is_setup_completed() ? __( 'Your Truemail Application URL is managed automatically.', 'correct-contact' ) : __( 'Enter the URL of your Truemail instance here.', 'correct-contact' ),
-                                        'sanitize_callback' => null,
-                                        'disabled'          => Helper::is_setup_completed() && Options::get( self::APP_URL ),
-                                ],
-                                'app_url_interlude' => [
-                                        'callback' => [ $this, 'render_interlude_field' ],
-                                        'desc'     => '<p><strong>' . __( 'Don\'t have a Truemail server yet?', 'correct-contact' ) . '</strong></p><ul><li><a href="#" class="cc-wizard-restart">' .
-                                                      __( 'Follow the wizard', 'correct-contact' ) . '</a> ' . __( 'to create one automatically, or', 'correct-contact' ) . '</li><li><a href="#" 
-        target="_blank">' . __( 'Set one up yourself', 'correct-contact' ) . '</a>.</li></ul>',
-                                        'hidden'   => Options::get( self::ACCESS_TOKEN ) && Options::get( self::APP_URL ),
                                 ],
                         ],
                 ],
@@ -183,16 +154,9 @@ class Settings {
             add_settings_section( $config['section_id'], $config['section_title'], $section_callback, $this->active_tab );
 
             foreach ( $config['settings'] as $setting_id => $setting ) {
-                if ( isset( $setting['hidden'] ) && $setting['hidden'] ) {
-                    return;
-                }
-
-                // Check if this is an interlude field (no label)
-                $label = isset( $setting['label'] ) ? $setting['label'] : '';
-
                 add_settings_field(
                         $setting_id,
-                        $label,
+                        $setting['label'],
                         $setting['callback'],
                         $this->active_tab,
                         $config['section_id'],
@@ -218,34 +182,9 @@ class Settings {
         // Enqueue admin styles
         wp_enqueue_style( 'cc-admin', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/css/cc-admin.css', [], filemtime( plugin_dir_path( CC_PLUGIN_FILE ) . 'assets/css/cc-admin.css' ) );
 
-        // Enqueue admin scripts (always loaded)
-        wp_enqueue_script( 'cc-admin', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/js/cc-admin.js', [], filemtime( plugin_dir_path( CC_PLUGIN_FILE ) . 'assets/js/cc-admin.js' ), true );
-
-        // Create nonce once for both admin and wizard scripts
-        $wizard_nonce = wp_create_nonce( 'cc_wizard_nonce' );
-
-        wp_localize_script( 'cc-admin', 'ccAdmin', [
-                'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-                'nonce'   => $wizard_nonce,
-        ] );
-
-        // If setup is not completed, enqueue wizard assets
-        if ( Helper::should_display_wizard() ) {
-            wp_enqueue_style( 'cc-wizard', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/css/cc-wizard.css', [], filemtime( plugin_dir_path( CC_PLUGIN_FILE ) . 'assets/css/cc-wizard.css' ) );
-            wp_enqueue_script( 'cc-wizard', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/js/cc-wizard.js', [], filemtime( plugin_dir_path( CC_PLUGIN_FILE ) . 'assets/js/cc-wizard.js' ), true );
-
-            wp_localize_script( 'cc-wizard', 'ccWizard', [
-                    'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
-                    'nonce'            => $wizard_nonce,
-                    'creatingText'     => __( 'Creating', 'correct-contact' ),
-                    'removingText'     => __( 'Removing...', 'correct-contact' ),
-                    'completingText'   => __( 'Completing...', 'correct-contact' ),
-                    'redirectingText'  => __( 'Redirecting...', 'correct-contact' ),
-                    'tokenRemovedText' => __( 'Token removed', 'correct-contact' ),
-            ] );
-
-            return;
-        }
+        // A handle for the inline scripts below.
+        wp_register_script( 'cc-admin', false, [], false, true );
+        wp_enqueue_script( 'cc-admin' );
 
         // Enqueue Select2
         wp_enqueue_style( 'select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css' );
@@ -343,14 +282,13 @@ class Settings {
     }
 
     /**
-     * Render interlude field (description only, no label or input).
+     * Render textarea field.
      */
-    public function render_interlude_field( $args ) {
-        if ( isset( $args['hidden'] ) && $args['hidden'] ) {
-            return;
-        }
+    public function render_textarea_field( $args ) {
+        $value = Options::get( $args['id'] );
 
-        echo wp_kses_post( $args['desc'] );
+        echo '<textarea id="' . esc_attr( $args['id'] ) . '" name="' . esc_attr( $args['name'] ) . '" rows="6" class="regular-text code">' . esc_textarea( $value ) . '</textarea>';
+        echo '<p class="description">' . esc_html( $args['desc'] ) . '</p>';
     }
 
     /**
@@ -572,20 +510,8 @@ class Settings {
             $output[ self::FIELD_SELECTORS ] = $this->sanitize_selectors( $input[ self::FIELD_SELECTORS ] );
         }
 
-        if ( isset( $input[ self::ACCESS_TOKEN ] ) ) {
-            $output[ self::ACCESS_TOKEN ] = sanitize_text_field( $input[ self::ACCESS_TOKEN ] );
-        }
-
-        if ( isset( $input[ self::APP_URL ] ) ) {
-            $output[ self::APP_URL ] = esc_url_raw( $input[ self::APP_URL ] );
-        }
-
-        if ( isset( $input[ self::DO_TOKEN ] ) ) {
-            $output[ self::DO_TOKEN ] = sanitize_text_field( $input[ self::DO_TOKEN ] );
-        }
-
-        if ( isset( $input[ self::REGION ] ) ) {
-            $output[ self::REGION ] = sanitize_text_field( $input[ self::REGION ] );
+        if ( isset( $input[ self::BLOCKED_DOMAINS ] ) ) {
+            $output[ self::BLOCKED_DOMAINS ] = $this->sanitize_domains( $input[ self::BLOCKED_DOMAINS ] );
         }
 
         if ( isset( $input[ self::BLOCK_SUBMIT ] ) ) {
@@ -610,6 +536,42 @@ class Settings {
     }
 
     /**
+     * Sanitize domains: lowercase, in ASCII (punycode), one per line, without duplicates. Entries that aren't domains are
+     * dropped, with a notice.
+     */
+    public function sanitize_domains( $input ) {
+        $entries = preg_split( '/[\s,]+/', strtolower( (string) $input ), - 1, PREG_SPLIT_NO_EMPTY );
+        $domains = [];
+        $dropped = [];
+
+        foreach ( $entries as $entry ) {
+            $domain = rtrim( ltrim( $entry, '@' ), '.' );
+
+            if ( preg_match( '/[^\x00-\x7F]/', $domain ) && function_exists( 'idn_to_ascii' ) ) {
+                $domain = idn_to_ascii( $domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46 );
+            }
+
+            if ( $domain && preg_match( '/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $domain ) ) {
+                $domains[] = $domain;
+            } else {
+                $dropped[] = $entry;
+            }
+        }
+
+        if ( $dropped ) {
+            add_settings_error(
+                    self::OPTION_NAME,
+                    self::BLOCKED_DOMAINS,
+                    /* translators: %s: comma-separated list of entries. */
+                    sprintf( __( 'These entries aren\'t domains and weren\'t saved: %s', 'correct-contact' ), implode( ', ', $dropped ) ),
+                    'warning'
+            );
+        }
+
+        return implode( "\n", array_unique( $domains ) );
+    }
+
+    /**
      * Sanitize selectors.
      */
     public function sanitize_selectors( $input ) {
@@ -624,13 +586,6 @@ class Settings {
      * Render settings page.
      */
     public function render_settings_page() {
-        // Show the wizard if setup is not completed
-        if ( Helper::should_display_wizard() ) {
-            Helper::render_admin_view( 'view-wizard' );
-
-            return;
-        }
-
         // Show Settings page
         ?>
         <div class="wrap cc-admin">
@@ -643,27 +598,6 @@ class Settings {
             </div>
         </div>
 
-        <!-- Confirmation Dialog -->
-        <div id="cc-wizard-confirm-dialog" class="cc-dialog-overlay" style="display: none;">
-            <div class="cc-dialog">
-                <div class="cc-dialog-header">
-                    <h2><?php esc_html_e( 'Run setup wizard again?', 'correct-contact' ); ?></h2>
-                </div>
-                <div class="cc-dialog-content">
-                    <p><?php esc_html_e( 'This will guide you through setting up the email validation service again.', 'correct-contact' ); ?></p>
-                    <p><?php esc_html_e( 'If you complete the wizard, your current configuration will be replaced.', 'correct-contact' ); ?></p>
-                    <p><strong><?php esc_html_e( 'Your existing infrastructure will not be modified or deleted automatically.', 'correct-contact' ); ?></strong></p>
-                </div>
-                <div class="cc-dialog-actions">
-                    <button type="button" class="button button-primary cc-dialog-confirm">
-                        <?php esc_html_e( 'Run setup wizard', 'correct-contact' ); ?>
-                    </button>
-                    <button type="button" class="button button-secondary cc-dialog-cancel">
-                        <?php esc_html_e( 'Cancel', 'correct-contact' ); ?>
-                    </button>
-                </div>
-            </div>
-        </div>
         <?php
     }
 
@@ -737,15 +671,6 @@ class Settings {
                 submit_button( __( 'Run Validation (Pro)', 'correct-contact' ), 'primary', 'submit', false, $disabled );
             } else {
                 submit_button( '', 'primary', 'submit', false );
-            }
-
-            // Add the "Run setup wizard again" button only on Advanced Settings tab
-            if ( $tab_id === self::SETTINGS_FIELD_ADVANCED ) {
-                ?>
-                <button type="button" class="button button-secondary cc-run-wizard-again" style="margin-left: 10px;">
-                    <?php esc_html_e( 'Run setup wizard again', 'correct-contact' ); ?>
-                </button>
-                <?php
             }
             ?>
         </form>
