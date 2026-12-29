@@ -2,7 +2,7 @@
 
 **Privacy-first email validation for WordPress. Validate emails in real-time on your own WordPress server.**
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](https://github.com/Dan0sz/correct-contact)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-1.2.2-blue.svg)](https://github.com/Dan0sz/correct-contact)
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D7.4-8892BF.svg)](https://php.net/)
 [![WordPress Version](https://img.shields.io/badge/wordpress-%3E%3D5.0-21759B.svg)](https://wordpress.org/)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-red.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
