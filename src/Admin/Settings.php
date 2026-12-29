@@ -579,6 +579,11 @@ class Settings {
      * Sanitize all settings.
      */
     public function sanitize( $input ) {
+        // Saved by code (Options::update()), not by a settings form: nothing to sanitize.
+        if ( ! isset( $_POST['option_page'] ) && is_array( $input ) ) {
+            return $input;
+        }
+
         // Get existing options to merge with new input
         $existing = get_option( self::OPTION_NAME, [] );
 
@@ -593,22 +598,18 @@ class Settings {
             $output[ self::BLOCKED_DOMAINS ] = $this->sanitize_domains( $input[ self::BLOCKED_DOMAINS ] );
         }
 
-        if ( isset( $input[ self::BLOCK_SUBMIT ] ) ) {
-            $output[ self::BLOCK_SUBMIT ] = (int) $input[ self::BLOCK_SUBMIT ];
+        // Checkboxes that are unchecked aren't posted, so only reset them when their own tab was saved.
+        $tab = isset( $_POST['option_page'] ) ? sanitize_key( wp_unslash( $_POST['option_page'] ) ) : '';
+
+        if ( $tab === self::SETTINGS_FIELD_GENERAL ) {
+            $output[ self::BLOCK_SUBMIT ]           = empty( $input[ self::BLOCK_SUBMIT ] ) ? '' : 1;
+            $output[ self::ONE_CLICK_INTEGRATIONS ] = isset( $input[ self::ONE_CLICK_INTEGRATIONS ] ) && is_array( $input[ self::ONE_CLICK_INTEGRATIONS ] )
+                    ? array_map( 'sanitize_text_field', $input[ self::ONE_CLICK_INTEGRATIONS ] ) : [];
         }
 
-        if ( isset( $input[ self::ONE_CLICK_INTEGRATIONS ] ) && is_array( $input[ self::ONE_CLICK_INTEGRATIONS ] ) ) {
-            $output[ self::ONE_CLICK_INTEGRATIONS ] = array_map( 'sanitize_text_field', $input[ self::ONE_CLICK_INTEGRATIONS ] );
-        } else {
-            // If not set, it means all checkboxes were unchecked, so save empty array
-            $output[ self::ONE_CLICK_INTEGRATIONS ] = [];
-        }
-
-        if ( isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] ) ) {
-            $output[ self::SCAN_SOURCES ] = array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] );
-        } else {
-            // If not set, it means all checkboxes were unchecked, so save empty array
-            $output[ self::SCAN_SOURCES ] = [];
+        if ( $tab === self::SETTINGS_FIELD_BULK_VALIDATION ) {
+            $output[ self::SCAN_SOURCES ] = isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] )
+                    ? array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] ) : [];
         }
 
         return $output;
