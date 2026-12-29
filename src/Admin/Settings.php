@@ -536,16 +536,37 @@ class Settings {
     }
 
     /**
-     * Sanitize domains: lowercase, one per line, without duplicates or anything that isn't a domain.
+     * Sanitize domains: lowercase, in ASCII (punycode), one per line, without duplicates. Entries that aren't domains are
+     * dropped, with a notice.
      */
     public function sanitize_domains( $input ) {
-        $domains = preg_split( '/[\s,]+/', strtolower( (string) $input ), - 1, PREG_SPLIT_NO_EMPTY );
-        $domains = array_filter( array_map( function ( $domain ) {
-            // Accept an email address, or a domain starting with @, too.
-            return ltrim( substr( (string) strrchr( '@' . $domain, '@' ), 1 ), '.' );
-        }, $domains ), function ( $domain ) {
-            return (bool) preg_match( '/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $domain );
-        } );
+        $entries = preg_split( '/[\s,]+/', strtolower( (string) $input ), - 1, PREG_SPLIT_NO_EMPTY );
+        $domains = [];
+        $dropped = [];
+
+        foreach ( $entries as $entry ) {
+            $domain = rtrim( ltrim( $entry, '@' ), '.' );
+
+            if ( preg_match( '/[^\x00-\x7F]/', $domain ) && function_exists( 'idn_to_ascii' ) ) {
+                $domain = idn_to_ascii( $domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46 );
+            }
+
+            if ( $domain && preg_match( '/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $domain ) ) {
+                $domains[] = $domain;
+            } else {
+                $dropped[] = $entry;
+            }
+        }
+
+        if ( $dropped ) {
+            add_settings_error(
+                    self::OPTION_NAME,
+                    self::BLOCKED_DOMAINS,
+                    /* translators: %s: comma-separated list of entries. */
+                    sprintf( __( 'These entries aren\'t domains and weren\'t saved: %s', 'correct-contact' ), implode( ', ', $dropped ) ),
+                    'warning'
+            );
+        }
 
         return implode( "\n", array_unique( $domains ) );
     }

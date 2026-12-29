@@ -68,13 +68,15 @@ class Ajax {
 			$response['success'] = true;
 		}
 		
-		// Pro looks it up by the sanitized address.
-		$transient_label = sprintf( self::TRANSIENT_LABEL, preg_replace( '/\W/', '_', sanitize_email( $email ) ) );
+		// Pro looks it up by the sanitized address. That strips the non-ASCII characters of internationalized addresses, so
+		// those aren't stored: their key could belong to another address.
+		$key_email       = sanitize_email( $email );
+		$transient_label = sprintf( self::TRANSIENT_LABEL, preg_replace( '/\W/', '_', $key_email ) );
 		
 		/**
 		 * Store result in a transient for 10 minutes, so it doesn't slow down the checkout process.
 		 */
-		if ( ! empty( $email ) ) {
+		if ( $key_email !== '' && $key_email === $email ) {
 			set_transient( $transient_label, $response, 600 );
 		}
 		

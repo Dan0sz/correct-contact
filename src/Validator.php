@@ -94,6 +94,13 @@ class Validator {
 
 		$domain = $this->to_ascii( strtolower( substr( $email, $at + 1 ) ) );
 
+		if ( $domain === false ) {
+			return [
+				'success' => false,
+				'code'    => 400,
+			];
+		}
+
 		if ( $domain === null ) {
 			// An internationalized domain name, but this server can't convert it: like a timeout, don't stop anyone.
 			return [
@@ -136,8 +143,9 @@ class Validator {
 	/**
 	 * @param string $domain
 	 *
-	 * @return string|null The domain in ASCII (punycode for an internationalized domain name), null if it needs converting
-	 *                     but the intl extension isn't available or it can't be converted.
+	 * @return string|false|null The domain in ASCII (punycode for an internationalized domain name), false if it isn't a
+	 *                           valid internationalized domain name, null if it needs converting but the intl extension
+	 *                           isn't available.
 	 */
 	private function to_ascii( $domain ) {
 		if ( ! preg_match( '/[^\x00-\x7F]/', $domain ) ) {
@@ -148,7 +156,7 @@ class Validator {
 			return null;
 		}
 
-		return idn_to_ascii( $domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46 ) ?: null;
+		return idn_to_ascii( $domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46 );
 	}
 
 	/**
@@ -182,7 +190,8 @@ class Validator {
 			return true;
 		}
 
-		if ( $domain !== self::DNS_CANARY && ! $this->lookup( self::DNS_CANARY ) ) {
+		// The canary can't tell a failing resolver apart from its own failed lookup.
+		if ( $domain === self::DNS_CANARY || ! $this->lookup( self::DNS_CANARY ) ) {
 			return null;
 		}
 
