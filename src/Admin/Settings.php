@@ -449,6 +449,7 @@ class Settings {
 
         // Get current orderby and order from URL
         $current_orderby = isset( $_GET['orderby'] ) ? sanitize_text_field( $_GET['orderby'] ) : '';
+        $current_orderby = in_array( $current_orderby, [ 'email', 'source', 'status' ], true ) ? $current_orderby : '';
         $current_order   = isset( $_GET['order'] ) && 'desc' === $_GET['order'] ? 'desc' : 'asc';
         $paged           = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1;
         $per_page        = 20;
