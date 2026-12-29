@@ -28,6 +28,7 @@ class Options {
 			Settings::ONE_CLICK_INTEGRATIONS => [],
 			Settings::BLOCK_SUBMIT           => '',
 			Settings::BLOCKED_DOMAINS        => '',
+			Settings::SCAN_SOURCES           => [],
 		] );
 		$options  = get_option( self::OPTION_NAME, [] );
 		

@@ -75,6 +75,18 @@ class Validator {
 	const DNS_CACHE_LABEL = 'cc_domain_%s';
 
 	/**
+	 * The cached results of a domain's DNS check.
+	 */
+	const CACHED_RESULTS = [
+		'yes'     => true,
+		'no'      => false,
+		'unknown' => null,
+	];
+
+	/** @var bool|null Whether DNS lookups work on this server; null until it's checked. */
+	private $resolver_working = null;
+
+	/**
 	 * @param string $email
 	 *
 	 * @return array{success: bool, code: int} Code 400 if the address isn't a valid email address, 408 if the DNS lookup
@@ -181,17 +193,25 @@ class Validator {
 		$cached      = get_transient( $cache_label );
 
 		if ( $cached !== false ) {
-			return $cached === 'yes';
+			return self::CACHED_RESULTS[ $cached ] ?? null;
 		}
 
-		if ( $this->lookup( $domain ) ) {
+		$accepts_mail = $this->lookup( $domain );
+
+		if ( $accepts_mail === true ) {
 			set_transient( $cache_label, 'yes', self::DNS_CACHE_EXPIRATION );
 
 			return true;
 		}
 
-		// The canary can't tell a failing resolver apart from its own failed lookup.
-		if ( $domain === self::DNS_CANARY || ! $this->lookup( self::DNS_CANARY ) ) {
+		// The domain's name servers didn't answer: try again later, instead of waiting for them on every check.
+		if ( $accepts_mail === null ) {
+			set_transient( $cache_label, 'unknown', self::DNS_CACHE_EXPIRATION_FAILED );
+
+			return null;
+		}
+
+		if ( ! $this->is_resolver_working( $domain ) ) {
 			return null;
 		}
 
@@ -201,22 +221,62 @@ class Validator {
 	}
 
 	/**
-	 * @param string $domain
+	 * Whether DNS lookups work on this server, so a domain without records really has none. Checked once per request.
+	 *
+	 * @param string $domain The domain that had no records: if it's the canary, it can't tell.
 	 *
 	 * @return bool
 	 */
-	private function lookup( $domain ) {
-		// The trailing dot makes it a fully qualified name, so the resolver doesn't append the server's search domain.
-		$fqdn  = rtrim( $domain, '.' ) . '.';
-		$hosts = [];
-
-		if ( getmxrr( $fqdn, $hosts ) ) {
-			// A null MX (a single MX record pointing to ".") means the domain doesn't accept mail.
-			return array_filter( $hosts, function ( $host ) {
-					return ! in_array( $host, [ '', '.' ], true );
-				} ) !== [];
+	private function is_resolver_working( $domain ) {
+		if ( $domain === self::DNS_CANARY ) {
+			return false;
 		}
 
-		return checkdnsrr( $fqdn, 'A' ) || checkdnsrr( $fqdn, 'AAAA' );
+		if ( $this->resolver_working === null ) {
+			$this->resolver_working = $this->lookup( self::DNS_CANARY ) === true;
+		}
+
+		return $this->resolver_working;
+	}
+
+	/**
+	 * Each record type is looked up only if the previous one had no records: a domain whose name servers don't answer
+	 * makes every lookup wait for the resolver's timeout, so it's only waited for once.
+	 *
+	 * @param string $domain
+	 *
+	 * @return bool|null Null if the domain's name servers didn't answer (a timeout or a server failure).
+	 */
+	private function lookup( $domain ) {
+		// The trailing dot makes it a fully qualified name, so the resolver doesn't append the server's search domain.
+		$fqdn = rtrim( $domain, '.' ) . '.';
+
+		foreach ( [ DNS_MX, DNS_A, DNS_AAAA ] as $type ) {
+			// False (with a warning) if the lookup failed; an empty array if there are no records of this type.
+			$records = @dns_get_record( $fqdn, $type ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+
+			if ( $records === false ) {
+				return null;
+			}
+
+			if ( $records ) {
+				return $type !== DNS_MX || $this->has_mail_server( $records );
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * A null MX (a single MX record pointing to ".") means the domain doesn't accept mail.
+	 *
+	 * @param array[] $records MX records, as dns_get_record() returns them.
+	 *
+	 * @return bool
+	 */
+	private function has_mail_server( $records ) {
+		return array_filter( $records, function ( $record ) {
+			return ! in_array( $record['target'] ?? '', [ '', '.' ], true );
+		} ) !== [];
 	}
 }
