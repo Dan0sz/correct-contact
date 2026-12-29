@@ -42,10 +42,11 @@ class Ajax {
 	 * @throws InvalidArgument
 	 */
 	public function verify() {
-		$email    = isset( $_POST['email'] ) ? sanitize_email( $_POST['email'] ) : false;
-		$client   = new Client();
-		$result   = $client->verify( $email );
-		$response = [
+		// Not sanitize_email(): it strips the non-ASCII characters of internationalized addresses.
+		$email     = isset( $_POST['email'] ) ? sanitize_text_field( wp_unslash( $_POST['email'] ) ) : '';
+		$validator = new Validator();
+		$result    = $validator->verify( $email );
+		$response  = [
 			'code'    => $result['code'],
 			'success' => false,
 		];
@@ -59,7 +60,7 @@ class Ajax {
 		}
 		
 		if ( ! $result['success'] && $result['code'] === 408 ) {
-			$response['message'] = __( 'Request timed out.', 'correct-contact' );
+			$response['message'] = __( 'We couldn\'t check your email address right now.', 'correct-contact' );
 		}
 		
 		if ( $result['success'] && $result['code'] === 200 ) {
@@ -67,7 +68,8 @@ class Ajax {
 			$response['success'] = true;
 		}
 		
-		$transient_label = sprintf( self::TRANSIENT_LABEL, preg_replace( '/\W/', '_', $email ) );
+		// Pro looks it up by the sanitized address.
+		$transient_label = sprintf( self::TRANSIENT_LABEL, preg_replace( '/\W/', '_', sanitize_email( $email ) ) );
 		
 		/**
 		 * Store result in a transient for 10 minutes, so it doesn't slow down the checkout process.

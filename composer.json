@@ -18,6 +18,7 @@
     "wp-coding-standards/wpcs": "*"
   },
   "config": {
+    "autoloader-suffix": "CorrectContact",
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
     }

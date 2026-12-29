@@ -24,13 +24,10 @@ class Options {
 	 */
 	public static function get( $key ) {
 		$defaults = apply_filters( 'cc_options_get_defaults', [
-			Settings::DO_TOKEN               => '',
 			Settings::FIELD_SELECTORS        => 'input[type="email"]',
 			Settings::ONE_CLICK_INTEGRATIONS => [],
 			Settings::BLOCK_SUBMIT           => '',
-			Settings::ACCESS_TOKEN           => '',
-			Settings::APP_URL                => '',
-			Settings::REGION                 => '',
+			Settings::BLOCKED_DOMAINS        => '',
 		] );
 		$options  = get_option( self::OPTION_NAME, [] );
 		
