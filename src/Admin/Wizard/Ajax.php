@@ -16,6 +16,44 @@ use CorrectContact\Options;
 class Ajax {
 	
 	/**
+	 * Common typos of free email providers' domains. They exist and accept mail (often typosquatters), so the MX check
+	 * lets them through.
+	 */
+	const BLACKLISTED_DOMAINS = [
+		'gmial.com',
+		'gmali.com',
+		'gamil.com',
+		'gnail.com',
+		'gmeil.com',
+		'gimail.com',
+		'gmail.co',
+		'gmail.cm',
+		'gmail.nl',
+		'hotmial.com',
+		'hotmal.com',
+		'hotmil.com',
+		'hotnail.com',
+		'hotmaill.com',
+		'homail.com',
+		'hotamil.com',
+		'hotmial.nl',
+		'outlok.com',
+		'outllook.com',
+		'otlook.com',
+		'outloo.com',
+		'outlook.co',
+		'live.co',
+		'yaho.com',
+		'yahooo.com',
+		'yhoo.com',
+		'yahho.com',
+		'yahoo.co',
+		'iclod.com',
+		'icoud.com',
+		'iclould.com',
+	];
+	
+	/**
 	 * Ajax constructor.
 	 */
 	public function __construct() {
@@ -211,6 +249,21 @@ class Ajax {
 											'value' => $admin_email,
 											'scope' => 'RUN_AND_BUILD_TIME',
 										],
+										// DigitalOcean blocks outgoing connections on port 25, so the SMTP check can't connect to any mail
+										// server: it only waits for each one to time out (8+ seconds per email address). The MX check
+										// (syntax, plus a domain that accepts mail) takes a fraction of a second.
+										[
+											'key'   => 'DEFAULT_VALIDATION_TYPE',
+											'value' => 'mx',
+											'scope' => 'RUN_AND_BUILD_TIME',
+										],
+										[
+											'key'   => 'BLACKLISTED_DOMAINS',
+											'value' => implode( ',', self::BLACKLISTED_DOMAINS ),
+											'scope' => 'RUN_AND_BUILD_TIME',
+										],
+										// Should the SMTP check ever run again: a failed connection then counts as valid, so it never blocks
+										// every email address.
 										[
 											'key'   => 'SMTP_SAFE_CHECK',
 											'value' => 'true',
