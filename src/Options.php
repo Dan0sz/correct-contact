@@ -29,6 +29,7 @@ class Options {
 			Settings::BLOCK_SUBMIT           => '',
 			Settings::BLOCKED_DOMAINS        => '',
 			Settings::SCAN_SOURCES           => [],
+			Settings::ONLY_INVALID           => '',
 		] );
 		$options  = get_option( self::OPTION_NAME, [] );
 		

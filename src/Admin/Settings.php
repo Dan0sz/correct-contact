@@ -31,6 +31,8 @@ class Settings {
 
     const SCAN_SOURCES = 'scan_sources';
 
+    const ONLY_INVALID = 'pro_only_invalid';
+
     const VALIDATION_RESULTS = 'validation_results';
 
     /** @var string */
@@ -123,6 +125,13 @@ class Settings {
                                         'callback'          => [ $this, 'render_scan_sources_field' ],
                                         'desc'              => __( 'Select which integrations you want to scan.', 'correct-contact' ) . $this->get_pro_notice(),
                                         'sanitize_callback' => null,
+                                ],
+                                self::ONLY_INVALID       => [
+                                        'label'             => __( 'Only Show Invalid Results (Pro)', 'correct-contact' ),
+                                        'callback'          => [ $this, 'render_checkbox_field' ],
+                                        'desc'              => __( 'Only list the email addresses that failed validation.', 'correct-contact' ) . $this->get_pro_notice(),
+                                        'sanitize_callback' => null,
+                                        'disabled'          => ! defined( 'CORRECT_CONTACT_PRO' ),
                                 ],
                                 self::VALIDATION_RESULTS => [
                                         'label'             => __( 'Validation Results', 'correct-contact' ),
@@ -497,7 +506,7 @@ class Settings {
          *                            'status' => 'valid'|'invalid'|'unknown', 'sources' => [ [ 'source' => string (a
          *                            scan source key), 'edit_url' => string ], … ] ], … ], 'total' => int ]: one row per
          *                            email address. A row with a single 'source' and 'edit_url' instead of 'sources'
-         *                            works too.
+         *                            works too. An optional 'message' replaces the text shown when there are no rows.
          * @param array      $args    [ 'orderby' => 'email'|'source'|'status'|'', 'order' => 'asc'|'desc', 'paged' => int,
          *                            'per_page' => int ].
          */
@@ -580,7 +589,7 @@ class Settings {
                         if ( ! is_array( $results ) ) {
                             esc_html_e( 'Bulk Validation scans email addresses used by WordPress and one-click integrations. Available in CorrectContact Pro.', 'correct-contact' );
                         } else {
-                            esc_html_e( 'No results yet. Select the sources to scan and run the validation.', 'correct-contact' );
+                            echo esc_html( $results['message'] ?? __( 'No results yet. Select the sources to scan and run the validation.', 'correct-contact' ) );
                         }
                         ?>
                     </td>
@@ -659,6 +668,7 @@ class Settings {
         }
 
         if ( $tab === self::SETTINGS_FIELD_BULK_VALIDATION ) {
+            $output[ self::ONLY_INVALID ] = empty( $input[ self::ONLY_INVALID ] ) ? '' : 1;
             $output[ self::SCAN_SOURCES ] = self::merge_scan_sources(
                     isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] ) ? array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] ) : []
             );
