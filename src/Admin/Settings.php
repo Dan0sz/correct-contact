@@ -386,6 +386,18 @@ class Settings {
     }
 
     /**
+     * Get the list of sources Bulk Validation can scan: WordPress' users and the one-click integrations.
+     *
+     * @return array
+     */
+    private function get_scan_sources_list() {
+        return apply_filters(
+                'correct_contact_scan_sources',
+                array_merge( [ __( 'WordPress', 'correct-contact' ) => [ 'wordpress-users' => __( 'Users', 'correct-contact' ) ] ], $this->get_integrations_list() )
+        );
+    }
+
+    /**
      * Render scan sources field with checkboxes for enabled integrations.
      */
     public function render_scan_sources_field( $args ) {
@@ -393,12 +405,17 @@ class Settings {
         $enabled_integrations = Options::get( self::ONE_CLICK_INTEGRATIONS );
         $enabled_integrations = is_array( $enabled_integrations ) ? $enabled_integrations : [];
 
+        // WordPress' own users can always be scanned.
+        if ( defined( 'CORRECT_CONTACT_PRO' ) ) {
+            $enabled_integrations[] = 'wordpress-users';
+        }
+
         // Get saved scan sources
         $saved_values = Options::get( self::SCAN_SOURCES );
         $saved_values = is_array( $saved_values ) ? $saved_values : [];
 
         $this->render_checkbox_list(
-                $this->get_integrations_list(),
+                $this->get_scan_sources_list(),
                 $args,
                 $saved_values,
                 'cc-scan-source-checkbox',
@@ -419,6 +436,23 @@ class Settings {
         // Get current orderby and order from URL
         $current_orderby = isset( $_GET['orderby'] ) ? sanitize_text_field( $_GET['orderby'] ) : '';
         $current_order   = isset( $_GET['order'] ) && 'desc' === $_GET['order'] ? 'desc' : 'asc';
+        $paged           = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1;
+        $per_page        = 20;
+
+        /**
+         * The results of the last Bulk Validation, provided by CorrectContact Pro.
+         *
+         * @param null|array $results null if there's no Bulk Validation, else [ 'rows' => [ [ 'email' => string,
+         *                            'source' => string (a scan source key), 'status' => 'valid'|'invalid'|'unknown',
+         *                            'edit_url' => string ], … ], 'total' => int ].
+         * @param array      $args    [ 'orderby' => 'email'|'source'|'status'|'', 'order' => 'asc'|'desc', 'paged' => int,
+         *                            'per_page' => int ].
+         */
+        $results = apply_filters(
+                'correct_contact_validation_results',
+                null,
+                [ 'orderby' => $current_orderby, 'order' => $current_order, 'paged' => $paged, 'per_page' => $per_page ]
+        );
 
         // Define columns with their orderby values
         $columns = [
@@ -486,14 +520,59 @@ class Settings {
             </tr>
             </thead>
             <tbody id="the-list">
-            <tr>
-                <td colspan="3" style="text-align: center; padding: 20px;">
-                    <?php esc_html_e( 'Bulk Validation scans email addresses used by WordPress and one-click integrations. Available in CorrectContact Pro.', 'correct-contact' ); ?>
-                </td>
-            </tr>
+            <?php if ( ! is_array( $results ) || empty( $results['rows'] ) ) : ?>
+                <tr>
+                    <td colspan="3" style="text-align: center; padding: 20px;">
+                        <?php
+                        if ( ! is_array( $results ) ) {
+                            esc_html_e( 'Bulk Validation scans email addresses used by WordPress and one-click integrations. Available in CorrectContact Pro.', 'correct-contact' );
+                        } else {
+                            esc_html_e( 'No results yet. Select the sources to scan and run the validation.', 'correct-contact' );
+                        }
+                        ?>
+                    </td>
+                </tr>
+            <?php else : ?>
+                <?php
+                $sources  = array_merge( ...array_values( $this->get_scan_sources_list() ) );
+                $statuses = [
+                        'valid'   => __( 'Valid', 'correct-contact' ),
+                        'invalid' => __( 'Invalid', 'correct-contact' ),
+                        'unknown' => __( 'Couldn\'t check', 'correct-contact' ),
+                ];
+
+                foreach ( $results['rows'] as $row ) :
+                    ?>
+                    <tr>
+                        <td class="column-email column-primary">
+                            <?php if ( ! empty( $row['edit_url'] ) ) : ?>
+                                <a href="<?php echo esc_url( $row['edit_url'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a>
+                            <?php else : ?>
+                                <?php echo esc_html( $row['email'] ); ?>
+                            <?php endif; ?>
+                        </td>
+                        <td class="column-source"><?php echo esc_html( $sources[ $row['source'] ] ?? $row['source'] ); ?></td>
+                        <td class="column-status cc-status-<?php echo esc_attr( $row['status'] ); ?>"><?php echo esc_html( $statuses[ $row['status'] ] ?? $row['status'] ); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
             </tbody>
         </table>
         <?php
+        if ( is_array( $results ) && ! empty( $results['total'] ) && $results['total'] > $per_page ) {
+            echo '<div class="tablenav bottom"><div class="tablenav-pages">';
+            echo wp_kses_post(
+                    paginate_links(
+                            [
+                                    'base'    => add_query_arg( 'paged', '%#%', $current_url ),
+                                    'format'  => '',
+                                    'current' => $paged,
+                                    'total'   => (int) ceil( $results['total'] / $per_page ),
+                            ]
+                    )
+            );
+            echo '</div></div>';
+        }
     }
 
     /**
@@ -668,7 +747,13 @@ class Settings {
             // Customize the submit button for the Bulk Validation tab
             if ( $tab_id === self::SETTINGS_FIELD_BULK_VALIDATION ) {
                 $disabled = defined( 'CORRECT_CONTACT_PRO' ) ? [] : [ 'disabled' => 'disabled' ];
-                submit_button( __( 'Run Validation (Pro)', 'correct-contact' ), 'primary', 'submit', false, $disabled );
+                submit_button(
+                        defined( 'CORRECT_CONTACT_PRO' ) ? __( 'Run Validation', 'correct-contact' ) : __( 'Run Validation (Pro)', 'correct-contact' ),
+                        'primary',
+                        'submit',
+                        false,
+                        array_merge( $disabled, [ 'id' => 'cc-run-validation' ] )
+                );
             } else {
                 submit_button( '', 'primary', 'submit', false );
             }
