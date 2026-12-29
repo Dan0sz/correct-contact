@@ -323,9 +323,9 @@ class Settings {
      * @param string $checkbox_class CSS class for checkboxes.
      * @param bool $show_select_all Whether to show "Select all" checkbox.
      * @param string $select_all_id ID for "Select all" checkbox.
-     * @param array $enabled_list List of enabled integrations (for conditional disabling).
+     * @param array|null $enabled_list The keys that can be selected (scan sources); null for the one-click integrations.
      */
-    private function render_checkbox_list( $list, $args, $saved_values, $checkbox_class = '', $show_select_all = false, $select_all_id = '', $enabled_list = [] ) {
+    private function render_checkbox_list( $list, $args, $saved_values, $checkbox_class = '', $show_select_all = false, $select_all_id = '', $enabled_list = null ) {
         echo '<div class="cc-checkbox-list">';
 
         // Add "Select all" checkbox if requested
@@ -344,7 +344,7 @@ class Settings {
             echo '<ul style="margin: 5px 0 15px 0;">';
 
             foreach ( $plugins as $plugin_key => $plugin_label ) {
-                if ( ! empty( $enabled_list ) ) {
+                if ( is_array( $enabled_list ) ) {
                     // For scan sources: disable if not in enabled list
                     $disabled = in_array( $plugin_key, $enabled_list, true ) ? '' : 'disabled';
                 } else {
@@ -415,14 +415,12 @@ class Settings {
      * Render scan sources field with checkboxes for enabled integrations.
      */
     public function render_scan_sources_field( $args ) {
-        // Get enabled integrations from General tab
-        $enabled_integrations = Options::get( self::ONE_CLICK_INTEGRATIONS );
-        $enabled_integrations = is_array( $enabled_integrations ) ? $enabled_integrations : [];
-
-        // WordPress' own users can always be scanned.
-        if ( defined( 'CORRECT_CONTACT_PRO' ) ) {
-            $enabled_integrations[] = 'wordpress-users';
-        }
+        /**
+         * The scan sources that can be selected. Bulk Validation is a Pro feature, so none by default.
+         *
+         * @param string[] $enabled_sources Scan source keys.
+         */
+        $enabled_sources = apply_filters( 'correct_contact_enabled_scan_sources', [] );
 
         // Get saved scan sources
         $saved_values = Options::get( self::SCAN_SOURCES );
@@ -435,7 +433,7 @@ class Settings {
                 'cc-scan-source-checkbox',
                 true,
                 'cc-scan-sources-select-all',
-                $enabled_integrations
+                $enabled_sources
         );
     }
 
@@ -625,11 +623,28 @@ class Settings {
         }
 
         if ( $tab === self::SETTINGS_FIELD_BULK_VALIDATION ) {
-            $output[ self::SCAN_SOURCES ] = isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] )
-                    ? array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] ) : [];
+            $output[ self::SCAN_SOURCES ] = self::merge_scan_sources(
+                    isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] ) ? array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] ) : []
+            );
         }
 
         return $output;
+    }
+
+    /**
+     * The selected scan sources, plus the saved ones that can't be selected right now (e.g. their plugin is inactive):
+     * a disabled checkbox isn't posted, but the source should stay selected for when it's available again.
+     *
+     * @param string[] $selected The posted scan sources.
+     *
+     * @return string[]
+     */
+    public static function merge_scan_sources( $selected ) {
+        $saved   = Options::get( self::SCAN_SOURCES );
+        $saved   = is_array( $saved ) ? $saved : [];
+        $enabled = apply_filters( 'correct_contact_enabled_scan_sources', [] );
+
+        return array_values( array_unique( array_merge( array_diff( $saved, $enabled ), array_intersect( $selected, $enabled ) ) ) );
     }
 
     /**
@@ -766,7 +781,12 @@ class Settings {
             if ( $tab_id === self::SETTINGS_FIELD_BULK_VALIDATION ) {
                 $disabled = defined( 'CORRECT_CONTACT_PRO' ) ? [] : [ 'disabled' => 'disabled' ];
                 submit_button(
-                        defined( 'CORRECT_CONTACT_PRO' ) ? __( 'Run Validation', 'correct-contact' ) : __( 'Run Validation (Pro)', 'correct-contact' ),
+                        /**
+                         * The Run Validation button's label.
+                         *
+                         * @param string $label
+                         */
+                        apply_filters( 'correct_contact_run_validation_label', __( 'Run Validation (Pro)', 'correct-contact' ) ),
                         'primary',
                         'submit',
                         false,
