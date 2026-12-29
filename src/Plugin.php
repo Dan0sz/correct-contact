@@ -40,7 +40,7 @@ class Plugin {
 	 * @return void
 	 */
 	public function enqueue_scripts() {
-		$ext = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG === true ? '.min' : '';
+		$ext = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG === true ? '' : '.min';
 		
 		wp_enqueue_script( 'correct-contact', plugin_dir_url( CC_PLUGIN_FILE ) . "assets/js/correct-contact$ext.js", [
 			'wp-util',

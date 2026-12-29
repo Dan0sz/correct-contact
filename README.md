@@ -3,7 +3,7 @@
 **Privacy-first email validation for WordPress. Validate emails in real-time on your own WordPress server.**
 
 [![WordPress Plugin Version](https://img.shields.io/badge/version-1.1.8-blue.svg)](https://github.com/Dan0sz/correct-contact)
-[![PHP Version](https://img.shields.io/badge/php-%3E%3D7.2-8892BF.svg)](https://php.net/)
+[![PHP Version](https://img.shields.io/badge/php-%3E%3D7.4-8892BF.svg)](https://php.net/)
 [![WordPress Version](https://img.shields.io/badge/wordpress-%3E%3D5.0-21759B.svg)](https://wordpress.org/)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-red.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
@@ -115,7 +115,7 @@ Validation runs on the server your site already uses, so there's nothing extra t
 
 ### Requirements
 
-- PHP 7.2 or higher
+- PHP 7.4 or higher
 - WordPress 5.0 or higher
 - DNS lookups allowed on your server (standard on virtually all hosts)
 - Optional: the PHP `intl` extension, for internationalized domain names (e.g. `jan@bücher.de`)

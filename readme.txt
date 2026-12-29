@@ -3,7 +3,7 @@ Contributors: Dan0sz
 Tags: email validation, email verification, privacy, woocommerce, easy digital downloads
 Requires at least: 5.0
 Tested up to: 6.7
-Requires PHP: 7.2
+Requires PHP: 7.4
 Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -159,7 +159,7 @@ There's no mailbox (SMTP) check: most hosts block outgoing port 25 and many mail
 
 ### Requirements
 
-- PHP 7.2 or higher, WordPress 5.0 or higher
+- PHP 7.4 or higher, WordPress 5.0 or higher
 - DNS lookups allowed on your server (standard on virtually all hosts)
 - Optional: the PHP `intl` extension, for internationalized domain names
 
