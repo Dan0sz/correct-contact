@@ -764,7 +764,12 @@ class Settings {
             if ( $tab_id === self::SETTINGS_FIELD_BULK_VALIDATION ) {
                 $disabled = defined( 'CORRECT_CONTACT_PRO' ) ? [] : [ 'disabled' => 'disabled' ];
                 submit_button(
-                        defined( 'CORRECT_CONTACT_PRO' ) ? __( 'Run Validation', 'correct-contact' ) : __( 'Run Validation (Pro)', 'correct-contact' ),
+                        /**
+                         * The Run Validation button's label.
+                         *
+                         * @param string $label
+                         */
+                        apply_filters( 'correct_contact_run_validation_label', __( 'Run Validation (Pro)', 'correct-contact' ) ),
                         'primary',
                         'submit',
                         false,
