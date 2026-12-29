@@ -202,6 +202,20 @@ class Settings {
 			});
 		" );
 
+        // The results table is inside the settings table, whose tbody WordPress also gives its row toggle: stop the click
+        // at the results table, or the row is expanded and collapsed again.
+        wp_add_inline_script( 'cc-admin', "
+			document.addEventListener('DOMContentLoaded', function() {
+                document.querySelectorAll('.cc-validation-results').forEach(function(table) {
+                    table.addEventListener('click', function(e) {
+                        if (e.target.closest('.toggle-row')) {
+                            e.stopPropagation();
+                        }
+                    });
+                });
+			});
+		" );
+
         // Add "Select all" functionality for scan sources
         wp_add_inline_script( 'cc-admin', "
 			document.addEventListener('DOMContentLoaded', function() {
@@ -462,7 +476,7 @@ class Settings {
         ];
 
         ?>
-        <table class="wp-list-table widefat fixed striped table-view-list">
+        <table class="wp-list-table widefat fixed striped table-view-list cc-validation-results">
             <thead>
             <tr>
                 <?php
@@ -550,9 +564,11 @@ class Settings {
                             <?php else : ?>
                                 <?php echo esc_html( $row['email'] ); ?>
                             <?php endif; ?>
+                            <?php // On narrow screens, WordPress hides the other columns until this is clicked. ?>
+                            <button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Show more details' ); ?></span></button>
                         </td>
-                        <td class="column-source"><?php echo esc_html( $sources[ $row['source'] ] ?? $row['source'] ); ?></td>
-                        <td class="column-status cc-status-<?php echo esc_attr( $row['status'] ); ?>"><?php echo esc_html( $statuses[ $row['status'] ] ?? $row['status'] ); ?></td>
+                        <td class="column-source" data-colname="<?php echo esc_attr( $columns['source'] ); ?>"><?php echo esc_html( $sources[ $row['source'] ] ?? $row['source'] ); ?></td>
+                        <td class="column-status cc-status-<?php echo esc_attr( $row['status'] ); ?>" data-colname="<?php echo esc_attr( $columns['status'] ); ?>"><?php echo esc_html( $statuses[ $row['status'] ] ?? $row['status'] ); ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
