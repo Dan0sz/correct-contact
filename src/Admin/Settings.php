@@ -419,10 +419,12 @@ class Settings {
         $enabled_integrations = Options::get( self::ONE_CLICK_INTEGRATIONS );
         $enabled_integrations = is_array( $enabled_integrations ) ? $enabled_integrations : [];
 
-        // WordPress' own users can always be scanned.
-        if ( defined( 'CORRECT_CONTACT_PRO' ) ) {
-            $enabled_integrations[] = 'wordpress-users';
-        }
+        /**
+         * The scan sources that can be selected: by default, the enabled one-click integrations.
+         *
+         * @param string[] $enabled_sources Scan source keys.
+         */
+        $enabled_sources = apply_filters( 'correct_contact_enabled_scan_sources', $enabled_integrations );
 
         // Get saved scan sources
         $saved_values = Options::get( self::SCAN_SOURCES );
@@ -435,7 +437,7 @@ class Settings {
                 'cc-scan-source-checkbox',
                 true,
                 'cc-scan-sources-select-all',
-                $enabled_integrations
+                $enabled_sources
         );
     }
 
