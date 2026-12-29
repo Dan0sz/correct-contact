@@ -232,3 +232,15 @@
         margin: 20px 0;
     }
 }
+
+/**
+ * Bulk Validation results
+ */
+.cc-admin .cc-status-invalid {
+    color: #d63638;
+    font-weight: 600;
+}
+
+.cc-admin .cc-status-unknown {
+    color: #996800;
+}

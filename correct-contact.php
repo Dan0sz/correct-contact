@@ -4,6 +4,7 @@
  * Plugin URI: https://correct.contact
  * Description: Validate email addresses in WordPress forms and checkouts using your own infrastructure. No third-party services required.
  * Version: 1.1.8
+ * Requires PHP: 7.4
  * Author: Daan from Daan.dev
  * Author URI: https://daan.dev/about/
  * Text Domain: correct-contact
