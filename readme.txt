@@ -4,7 +4,7 @@ Tags: email validation, email verification, privacy, woocommerce, easy digital d
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.8
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -236,6 +236,16 @@ Deactivate and delete the plugin from WordPress. There's no external service or 
 
 == Changelog ==
 
+= 1.2.0 =
+* Email addresses are now validated on your own WordPress server, in PHP: no Truemail server, DigitalOcean account or setup wizard needed anymore, and email addresses never leave your site.
+* Checks: syntax (internationalized addresses too), common typos of free email providers' domains (e.g. gmial.com), and whether the domain can receive email (MX, A or AAAA records). A check takes milliseconds.
+* Added: Blocked Domains setting, to reject email addresses on domains of your choice.
+* Fields added to the page after it loaded (e.g. a checkout loaded with AJAX) are validated too.
+* Fixed: saving one settings tab cleared the settings of the other tabs.
+* Fixed: Prevent Submit on Failure couldn't be turned off again.
+* Added: hooks for Correct Contact Pro's Bulk Validation.
+* Requires PHP 7.4.
+
 = 1.1.8 =
 * Improved setup wizard UX
 * Added region selection for DigitalOcean datacenters
@@ -261,6 +271,9 @@ Deactivate and delete the plugin from WordPress. There's no external service or 
 * Configurable field selectors
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Correct Contact now validates email addresses on your own WordPress server: you no longer need a Truemail server on DigitalOcean. Requires PHP 7.4.
 
 = 1.1.8 =
 This version adds datacenter region selection and improves the setup wizard experience. Recommended for all users.
