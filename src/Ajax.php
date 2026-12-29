@@ -43,7 +43,9 @@ class Ajax {
 	 */
 	public function verify() {
 		// Not sanitize_email(): it strips the non-ASCII characters of internationalized addresses.
-		$email     = isset( $_POST['email'] ) ? sanitize_text_field( wp_unslash( $_POST['email'] ) ) : '';
+		// Not sanitize_text_field() either: it strips %XX sequences, which are valid in the local part. Validator rejects
+		// what isn't a valid address, and the address isn't output.
+		$email     = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? trim( wp_unslash( $_POST['email'] ) ) : '';
 		$validator = new Validator();
 		$result    = $validator->verify( $email );
 		$response  = [
