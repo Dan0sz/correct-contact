@@ -623,11 +623,28 @@ class Settings {
         }
 
         if ( $tab === self::SETTINGS_FIELD_BULK_VALIDATION ) {
-            $output[ self::SCAN_SOURCES ] = isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] )
-                    ? array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] ) : [];
+            $output[ self::SCAN_SOURCES ] = self::merge_scan_sources(
+                    isset( $input[ self::SCAN_SOURCES ] ) && is_array( $input[ self::SCAN_SOURCES ] ) ? array_map( 'sanitize_text_field', $input[ self::SCAN_SOURCES ] ) : []
+            );
         }
 
         return $output;
+    }
+
+    /**
+     * The selected scan sources, plus the saved ones that can't be selected right now (e.g. their plugin is inactive):
+     * a disabled checkbox isn't posted, but the source should stay selected for when it's available again.
+     *
+     * @param string[] $selected The posted scan sources.
+     *
+     * @return string[]
+     */
+    public static function merge_scan_sources( $selected ) {
+        $saved   = Options::get( self::SCAN_SOURCES );
+        $saved   = is_array( $saved ) ? $saved : [];
+        $enabled = apply_filters( 'correct_contact_enabled_scan_sources', [] );
+
+        return array_values( array_unique( array_merge( array_diff( $saved, $enabled ), array_intersect( $selected, $enabled ) ) ) );
     }
 
     /**
