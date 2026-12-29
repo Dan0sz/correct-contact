@@ -4,7 +4,7 @@ Tags: email validation, email verification, privacy, woocommerce, easy digital d
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,10 @@ Deactivate and delete the plugin from WordPress. There's no external service or 
 6. **WooCommerce integration** - Block checkout on validation failure
 
 == Changelog ==
+
+= 1.2.2 =
+* Added: Only Show Invalid Results setting on the Bulk Validation tab (Pro).
+* Correct Contact Pro can show its own message when Bulk Validation has no results to list.
 
 = 1.2.1 =
 * Fixed: a domain whose name servers don't answer made a check wait up to 30 seconds. It now waits once and counts as "couldn't check" (never refused).
