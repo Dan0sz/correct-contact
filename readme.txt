@@ -4,7 +4,7 @@ Tags: email validation, email verification, privacy, woocommerce, easy digital d
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,13 @@ Deactivate and delete the plugin from WordPress. There's no external service or 
 6. **WooCommerce integration** - Block checkout on validation failure
 
 == Changelog ==
+
+= 1.2.1 =
+* Fixed: a domain whose name servers don't answer made a check wait up to 30 seconds. It now waits once and counts as "couldn't check" (never refused).
+* Bulk Validation results (Pro) show one row per email address, with every source it was found in, each linked to its record.
+* The "Available in CorrectContact Pro." notice disappears once Pro is active.
+* Fixed: a PHP warning about the scan sources setting.
+* Development files are no longer included in the plugin's zip.
 
 = 1.2.0 =
 * Email addresses are now validated on your own WordPress server, in PHP: no Truemail server, DigitalOcean account or setup wizard needed anymore, and email addresses never leave your site.
