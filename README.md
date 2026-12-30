@@ -71,7 +71,7 @@ Real-time validation with instant visual feedback catches typos **before** users
 - **One-click integrations (Pro)** - Validate on the server, and block invalid addresses on submit with Prevent Submit on Failure:
     - **Checkouts** - WooCommerce, Easy Digital Downloads, SureCart
     - **Forms** - Contact Form 7, Formidable Forms, Gravity Forms, Ninja Forms, WPForms
-    - **Affiliate programs** - AffiliateWP, Easy Affiliate, SliceWP, Affiliates Manager
+    - **Affiliate programs** - AffiliateWP, Easy Affiliate, SliceWP, WP Affiliate Manager
 - **Bulk Validation (Pro)** - Validate the addresses already in WordPress and your integrations
 
 ### Flexible Configuration
