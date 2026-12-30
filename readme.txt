@@ -62,7 +62,7 @@ Validation runs on the server your site already uses, so there's nothing extra t
 
 Prices as of December 2026, from the services' own pricing pages (pay-as-you-go where available, excluding VAT). Their real-time checks in your forms are paid per address, too.
 
-With Correct Contact, you get **unlimited real-time validations** for free.
+With Correct Contact, you get **unlimited real-time validations** for free. Only lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site), to protect your site: over the limit, an address isn't checked and nobody is stopped.
 
 ### 🎯 Key Features
 

@@ -116,6 +116,7 @@ Real-time validation is free: it runs on the server your site already uses, so t
 | Hunter.io               | $149¹                   | $149¹, every time     | Paid per address               |
 
 <sub>Prices as of December 2026, from the services' own pricing pages: the cheapest way to verify 5,000 addresses once (pay-as-you-go where available), excluding VAT. Correct Contact Pro: Personal licence, 1 site.<br>
+Real-time checks: domains already checked (cached for a day) are unlimited. Lookups of new domains are rate limited (10 per minute per IP address, 30 for the whole site); over the limit, an address isn't checked and nobody is stopped.<br>
 ¹ Hunter.io has no pay-as-you-go: a verification costs half a credit, and the Starter plan's 2,000 credits a month cover 4,000 addresses, so 5,000 takes a month of the Growth plan.</sub>
 
 Correct Contact Pro's Bulk Validation scans the addresses already in WordPress and your enabled integrations, on your own server, as often as you like. The paid services charge for every address, on every run.
@@ -262,7 +263,7 @@ Since validation happens on your own WordPress server, email addresses never lea
 ### Security Features
 
 - **Nonce verification** - CSRF protection on all AJAX requests
-- **Rate limiting** - DNS lookups of uncached domains are limited, so nobody can tie up your site's PHP workers
+- **Rate limiting** - DNS lookups of domains that aren't cached yet are limited (10 per minute per IP address, 30 for the whole site), so a flood of addresses at domains whose name servers don't answer can only keep a few PHP workers waiting
 - **Capability checks** - Admin functions require `manage_options`
 - **Input sanitization** - All user input properly sanitized
 - **Output escaping** - All output properly escaped
