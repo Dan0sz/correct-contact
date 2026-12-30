@@ -59,10 +59,6 @@ class Ajax {
 			$response['message'] = __( 'Please enter a valid email address.', 'correct-contact' );
 		}
 		
-		if ( ! $result['success'] && $result['code'] === 408 ) {
-			$response['message'] = __( 'We couldn\'t check your email address right now.', 'correct-contact' );
-		}
-		
 		if ( $result['success'] && $result['code'] === 200 ) {
 			$response['message'] = __( 'Email address verified.', 'correct-contact' );
 			$response['success'] = true;
