@@ -10,21 +10,20 @@
 
 /* The warning icon in front, in the text's orange: dark enough to read, 5:1 on white. The field only shows the check. */
 .cc-message:not(:empty) {
-    position: relative;
     margin-top: 10px;
-    padding-left: 21px;
     color: #b45309;
     font-size: 14px;
     line-height: 17px;
 }
 
+/* Inline, not in the padding: themes and checkouts often reset the padding of what's in a form. */
 .cc-message:not(:empty)::before {
     content: '';
-    position: absolute;
-    top: 1px;
-    left: 0;
+    display: inline-block;
     width: 15px;
     height: 15px;
+    margin-right: 6px;
+    vertical-align: -2px;
     background: url(../images/exclamation-mark.png) no-repeat center / 15px 15px;
 }
 
