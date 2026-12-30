@@ -97,7 +97,7 @@ Correct Contact validates each address in PHP, on your own server:
 - **Blocked domains** - Rejects common typos of free email providers' domains (gmial.com, hotmial.com, outlok.com, yahoo.co, …) plus your own Blocked Domains
 - **DNS validation** - Verifies the domain can receive email: MX records, falling back to A/AAAA (RFC 5321), rejecting a null MX (RFC 7505)
 
-There's no mailbox (SMTP) check, on purpose: it says "yes" to anything on catch-all domains and adds little that's reliable, even for paid services built for it, at the cost of your customers' privacy. See the FAQ: "Does it check whether the mailbox exists?" Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
+There's no mailbox (SMTP) check, on purpose: it says "yes" to anything on catch-all domains and adds little that's reliable, even for the paid services that sell it, at the cost of your customers' privacy. See the FAQ: "Does it check whether the mailbox exists?" Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
 
 ### 📊 Perfect For
 
@@ -209,18 +209,22 @@ Yes! Add multiple CSS selectors (comma-separated) in the plugin settings. The pl
 
 = Does it check whether the mailbox exists? =
 
-No, on purpose. A mailbox (SMTP) check connects to the domain's mail server, asks whether it would accept mail for the address, and hangs up before sending anything. In practice, it rarely gives a reliable answer, even from a server that's set up for it:
+No, on purpose. A mailbox (SMTP) check connects to the domain's mail server, asks whether it would accept mail for the address, and hangs up before sending anything. In practice, it rarely gives a reliable answer, no matter who runs it:
 
 * **Catch-all (accept-all) domains**, especially company domains, accept mail for any address. The server says "yes" to a typo too.
 * **Large providers don't play along:** some accept every address at this stage and bounce the message later, others throttle or block servers that keep asking.
 * **Greylisting:** many servers refuse the first attempt on purpose, so the answer is "try again later".
 * **It's slow:** seconds per address, too slow for checking a field while someone fills in your checkout.
 
-(Your own WordPress server couldn't do it anyway: most hosts block outgoing port 25, the port mail servers talk on. And a server that keeps connecting to mail servers without sending mail looks like a spammer, and can end up on a blocklist that hurts the delivery of your real emails.)
+Paid verification services (ZeroBounce, NeverBounce, Hunter.io) run these checks for you and charge per address, but they face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "unknown" or "risky": a paid "we don't know". What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free.
 
-Paid verification services (ZeroBounce, NeverBounce, Hunter.io) run these checks from their own servers, built for it, and charge per address, but they face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "unknown" or "risky": a paid "we don't know". What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free.
+Bulk verification is charged per address too, every time you clean your list: checking 10,000 existing customers costs about as much as 10,000 checks at checkout. Correct Contact Pro's Bulk Validation has no per-address fees.
 
-They also cost your customers' privacy: every address is sent to a third party, often outside the EU, as soon as it's typed. Under the GDPR that makes them a processor of your customers' personal data, with a data processing agreement, a mention in your privacy policy and possibly transfers outside the EU to justify. Correct Contact sends no email address anywhere: the only outside traffic is a DNS lookup of the domain.
+They also cost your customers' privacy: every address is sent to a third party, often outside the EU, as soon as it's typed. Under the GDPR that makes them a processor of your customers' personal data, with a data processing agreement, a mention in your privacy policy and possibly transfers outside the EU to justify.
+
+And they're one more place your customers' data can leak from: a verification service holds the email addresses of the (would-be) customers of thousands of businesses, an attractive target now that attacks are increasingly automated, AI included. They're one more dependency, too: when the service is down, changes its API or raises its prices, or your credits run out, your validation depends on it.
+
+Correct Contact sends no email address anywhere: the only outside traffic is a DNS lookup of the domain, and there's no service, account or credit balance to depend on.
 
 Correct Contact catches typos in the domain (like gmial.com) and invalid addresses, but not a typo in the part before the @ on a real domain.
 
