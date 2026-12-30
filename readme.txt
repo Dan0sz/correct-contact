@@ -214,10 +214,9 @@ No, on purpose. A mailbox (SMTP) check connects to the domain's mail server, ask
 * **Catch-all (accept-all) domains**, especially company domains, accept mail for any address. The server says "yes" to a typo too.
 * **Large providers don't play along:** some accept every address at this stage and bounce the message later, others throttle or block servers that keep asking.
 * **Greylisting:** many servers refuse the first attempt on purpose, so the answer is "try again later".
-* **It harms your reputation:** a server that keeps connecting to mail servers without sending mail looks like a spammer, and can end up on a blocklist that hurts the delivery of your real emails.
 * **It's slow:** seconds per address, too slow for checking a field while someone fills in your checkout.
 
-(Most WordPress hosts couldn't run it anyway: they block outgoing port 25, the port mail servers talk on.)
+(Your own WordPress server couldn't do it anyway: most hosts block outgoing port 25, the port mail servers talk on. And a server that keeps connecting to mail servers without sending mail looks like a spammer, and can end up on a blocklist that hurts the delivery of your real emails.)
 
 Paid verification services (ZeroBounce, NeverBounce, Hunter.io) run these checks from their own servers, built for it, and charge per address, but they face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "unknown" or "risky": a paid "we don't know". What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free.
 

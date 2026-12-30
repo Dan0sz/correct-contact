@@ -184,12 +184,11 @@ A mailbox check connects to the domain's mail server, asks whether it would acce
 - **Catch-all (accept-all) domains** - Many domains, especially company domains, accept mail for *any* address and sort it out later. The server says "yes" to `jan@company.com` and to `typo-jna@company.com` alike, so the answer tells you nothing.
 - **Large providers don't play along** - Some accept every address at this stage and bounce the message later. Others throttle or block servers that keep asking without sending.
 - **Greylisting and temporary errors** - Many servers refuse the first attempt from an unknown sender on purpose. The result is "try again later", not "yes" or "no".
-- **It harms your reputation** - A server that connects to mail servers all day without sending mail looks like a spammer harvesting addresses. Its IP address can end up on a blocklist, which hurts the delivery of your *real* emails.
 - **It's slow** - A mail server conversation takes seconds, sometimes far longer. That's too slow for checking a field while someone fills in your checkout.
 
 Even where it works, the answer is often "maybe". Even where it says "yes", a typo can still land on a real mailbox.
 
-(Most WordPress hosts couldn't run it anyway: they block outgoing connections on port 25, the port mail servers talk on, to fight spam.)
+(Your own WordPress server couldn't do it anyway. Most hosts block outgoing connections on port 25, the port mail servers talk on, to fight spam. And a server that connects to mail servers without sending mail looks like a spammer harvesting addresses: its IP address can end up on a blocklist, which hurts the delivery of your *real* emails.)
 
 **What about paid verification services?** Services like ZeroBounce, NeverBounce and Hunter.io run these checks from their own servers, built for it, and you pay for every address. They face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "accept-all", "unknown" or "risky": a paid answer of "we don't know", often for exactly the addresses you wanted an answer for. What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free, on your own server.
 
