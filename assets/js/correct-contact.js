@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const message = get_message(emailField);
+        const email = emailField.value;
         let add_message = false;
         message.innerHTML = '';
 
@@ -44,9 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
         wp.ajax.post(
             'cc_verify_email',
             {
-                email: emailField.value
+                email: email
             }
         ).done(function (response) {
+            // The field changed while this was checked: the check of its current value decides.
+            if (emailField.value !== email) {
+                return;
+            }
+
             if (response.code === 200 && response.success === true) {
                 // Valid email address.
                 emailField.classList.remove('cc-warning');
@@ -55,6 +61,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             remove_loader(emailField);
         }).fail(function (response) {
+            if (emailField.value !== email) {
+                return;
+            }
+
             if (response.code === 200 && response.success === false) {
                 // Email address is invalid.
                 emailField.classList.remove('cc-success');
@@ -106,10 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {HTMLInputElement} emailField
      */
     function set_message(message, response, emailField) {
-        const text = document.createElement('em');
         const parts = response.message.split('%s');
 
-        text.append(parts[0]);
+        message.innerHTML = '';
+        message.append(parts[0]);
 
         if (response.suggestion && parts.length > 1) {
             const link = document.createElement('a');
@@ -129,14 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 emailField.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
             });
 
-            text.append(link, parts.slice(1).join('%s'));
+            message.append(link, parts.slice(1).join('%s'));
         }
-
-        const sup = document.createElement('sup');
-
-        sup.append(text);
-        message.innerHTML = '';
-        message.append(sup);
     }
 
     function set_loader(element) {
