@@ -175,7 +175,24 @@ The plugin performs:
 - **Blocked domains** - Rejects common typos of free email providers' domains (`gmial.com`, `hotmial.com`, `outlok.com`, `yahoo.co`, …) plus your own Blocked Domains. Developers can change the list with the `correct_contact_blocked_domains` filter
 - **DNS validation** - Verifies the domain can receive email: it looks up MX records, falls back to A/AAAA records (RFC 5321), and rejects a null MX (RFC 7505)
 
-**What it doesn't check:** whether the mailbox itself exists. Most hosts block outgoing port 25 and many mail servers accept any address, so SMTP mailbox checks are unreliable and slow. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
+**What it doesn't check:** whether the mailbox itself exists. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain. Here's why.
+
+### Why there's no mailbox (SMTP) check
+
+A mailbox check connects to the domain's mail server on port 25, asks whether it would accept mail for the address (`RCPT TO`), and hangs up before sending anything. It sounds like the final answer. In practice, it rarely is:
+
+- **Port 25 is blocked** - Most hosting providers and cloud platforms block outgoing connections on port 25 to fight spam. On most WordPress hosts, the check can't even start.
+- **Catch-all (accept-all) domains** - Many domains, especially company domains, accept mail for *any* address and sort it out later. The server says "yes" to `jan@company.com` and to `typo-jna@company.com` alike, so the answer tells you nothing.
+- **Large providers don't play along** - Some accept every address at this stage and bounce the message later. Others throttle or block servers that keep asking without sending.
+- **Greylisting and temporary errors** - Many servers refuse the first attempt from an unknown sender on purpose. The result is "try again later", not "yes" or "no".
+- **It harms your reputation** - A server that connects to mail servers all day without sending mail looks like a spammer harvesting addresses. Its IP address can end up on a blocklist, which hurts the delivery of your *real* emails.
+- **It's slow** - A mail server conversation takes seconds, sometimes far longer. That's too slow for checking a field while someone fills in your checkout.
+
+Even where it works, the answer is often "maybe". Even where it says "yes", a typo can still land on a real mailbox.
+
+**What about paid verification services?** Services like ZeroBounce, NeverBounce and Hunter.io run these checks from their own servers, and you pay for every address. They face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "accept-all", "unknown" or "risky": a paid answer of "we don't know", often for exactly the addresses you wanted an answer for. What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free, on your own server.
+
+And it costs your customers' privacy: every address is sent to a third party, often outside the EU, as soon as it's typed (not only when the form is submitted). That makes the service a processor of your customers' personal data under the GDPR: you need a data processing agreement, have to mention it in your privacy policy, and may have to justify transfers outside the EU. Correct Contact sends no email address anywhere. The only outside traffic is a DNS lookup of the domain.
 
 ---
 
