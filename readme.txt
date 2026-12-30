@@ -32,7 +32,7 @@ Correct Contact provides **instant, real-time feedback** as users type their ema
 
 **Visual Feedback:**
 - ✅ **Green checkmark** - Email validated successfully
-- ⚠️ **Orange warning** - Invalid email or typo detected
+- ⚠️ **Orange message** - Invalid email or typo detected, with a suggestion for a known typo
 - 🔄 **Loading indicator** - Validation in progress
 - 💬 **Helpful messages** - Clear guidance for users
 
@@ -68,7 +68,7 @@ With Correct Contact, you get **unlimited real-time validations** for free.
 
 **Real-Time Validation**
 - Instant feedback as users type
-- Catches typos before form submission
+- Catches typos before form submission, and suggests the address that was probably meant: "Did you mean jan@gmail.com?" One click corrects it
 - Validates syntax, blocked/mistyped domains, and whether the domain can receive email
 - Takes milliseconds (plus the AJAX round trip)
 
@@ -99,7 +99,7 @@ With Correct Contact, you get **unlimited real-time validations** for free.
 
 Correct Contact validates each address in PHP, on your own server:
 - **Syntax validation** - Email format checking with PHP's `filter_var()`. Internationalized addresses (e.g. jan@bücher.de) are supported via punycode when the `intl` extension is available
-- **Blocked domains** - Rejects common typos of free email providers' domains (gmial.com, hotmial.com, outlok.com, yahoo.co, …) plus your own Blocked Domains
+- **Blocked domains** - Rejects common typos of free email providers' domains (gmial.com, hotmial.com, outlok.com, yahoo.co, …) plus your own Blocked Domains, and suggests the address that was probably meant
 - **DNS validation** - Verifies the domain can receive email: MX records, falling back to A/AAAA (RFC 5321), rejecting a null MX (RFC 7505)
 
 There's no mailbox (SMTP) check, on purpose: it says "yes" to anything on catch-all domains and adds little that's reliable, even for the paid services that sell it, at the cost of your customers' privacy. See the FAQ: "Does it check whether the mailbox exists?" Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
@@ -251,7 +251,7 @@ Deactivate and delete the plugin from WordPress. Deleting it removes its setting
 == Screenshots ==
 
 1. **Real-time validation** - Green checkmark shows valid email
-2. **Typo detection** - Orange warning catches invalid emails
+2. **Typo detection** - An orange message below the field, with a suggestion for a known typo
 3. **Advanced settings** - Add your own Blocked Domains
 4. **Settings page** - Configure validation behavior
 5. **Field configuration** - Add CSS selectors for email fields

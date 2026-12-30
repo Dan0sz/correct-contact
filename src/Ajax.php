@@ -54,6 +54,13 @@ class Ajax {
 		if ( ! $result['success'] && $result['code'] === 200 ) {
 			$response['message'] = __( 'We couldn\'t verify your email address. Are you sure it\'s spelled correctly?', 'correct-contact' );
 		}
+
+		// A known typo: the script shows the address that was probably meant as a link, in place of %s.
+		if ( isset( $result['suggestion'] ) ) {
+			/* translators: %s: the email address that was probably meant, e.g. jan@gmail.com. */
+			$response['message']    = __( 'Did you mean %s?', 'correct-contact' );
+			$response['suggestion'] = $result['suggestion'];
+		}
 		
 		if ( ! $result['success'] && $result['code'] === 400 ) {
 			$response['message'] = __( 'Please enter a valid email address.', 'correct-contact' );

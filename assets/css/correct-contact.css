@@ -3,16 +3,32 @@
     background-size: 25px !important;
 }
 
-.cc-warning {
-    background: url(../images/exclamation-mark.png) no-repeat 98% !important;
-    background-size: 25px !important;
-}
-
 .cc-success {
     background: url(../images/green-check.png) no-repeat 98% !important;
     background-size: 25px !important;
 }
 
-.cc-message {
-    padding: 5px 10px 0;
+/* The warning icon in front, in the text's orange: dark enough to read, 5:1 on white. The field only shows the check. */
+.cc-message:not(:empty) {
+    position: relative;
+    margin-top: 10px;
+    padding-left: 21px;
+    color: #b45309;
+    font-size: 14px;
+    line-height: 17px;
+}
+
+.cc-message:not(:empty)::before {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 0;
+    width: 15px;
+    height: 15px;
+    background: url(../images/exclamation-mark.png) no-repeat center / 15px 15px;
+}
+
+div.cc-message a {
+    color: inherit;
+    text-decoration: underline;
 }

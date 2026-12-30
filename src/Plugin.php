@@ -32,6 +32,9 @@ class Plugin {
 	 */
 	private function init() {
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_scripts' ] );
+		// Correct Contact suggests the address that was meant for a mistyped domain: WPForms' own suggestion would be a
+		// second one.
+		add_filter( 'wpforms_mailcheck_enabled', '__return_false' );
 	}
 	
 	/**

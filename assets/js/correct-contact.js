@@ -16,8 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // A check that's still running is for the previous address: its answer is ignored, so it can't end the loader.
         emailField.classList.remove('cc-success');
         emailField.classList.remove('cc-warning');
+        emailField.classList.remove('cc-loading');
+
+        // The message (and its suggestion) was for the previous address.
+        const next = emailField.nextElementSibling;
+
+        if (next && next.classList.contains('cc-message')) {
+            next.innerHTML = '';
+        }
     });
 
     document.addEventListener('focusout', (e) => {
@@ -36,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const message = get_message(emailField);
+        const email = emailField.value;
         let add_message = false;
         message.innerHTML = '';
 
@@ -44,9 +54,14 @@ document.addEventListener('DOMContentLoaded', () => {
         wp.ajax.post(
             'cc_verify_email',
             {
-                email: emailField.value
+                email: email
             }
         ).done(function (response) {
+            // The field changed while this was checked: the check of its current value decides.
+            if (emailField.value !== email) {
+                return;
+            }
+
             if (response.code === 200 && response.success === true) {
                 // Valid email address.
                 emailField.classList.remove('cc-warning');
@@ -55,6 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             remove_loader(emailField);
         }).fail(function (response) {
+            if (emailField.value !== email) {
+                return;
+            }
+
             if (response.code === 200 && response.success === false) {
                 // Email address is invalid.
                 emailField.classList.remove('cc-success');
@@ -68,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (add_message === true) {
-                message.innerHTML = '<sup><em>' + response.message + '</em></sup>';
+                set_message(message, response, emailField);
             } else {
                 message.innerHTML = '';
             }
@@ -95,6 +114,42 @@ document.addEventListener('DOMContentLoaded', () => {
         emailField.insertAdjacentElement('afterend', message);
 
         return message;
+    }
+
+    /**
+     * A suggestion (the address that was probably meant) replaces %s in the message, as a link that corrects the field.
+     * Added as text: it contains what the user typed.
+     *
+     * @param {HTMLElement} message
+     * @param {{message: string, suggestion?: string}} response
+     * @param {HTMLInputElement} emailField
+     */
+    function set_message(message, response, emailField) {
+        const parts = response.message.split('%s');
+
+        message.innerHTML = '';
+        message.append(parts[0]);
+
+        if (response.suggestion && parts.length > 1) {
+            const link = document.createElement('a');
+
+            link.href = '#';
+            link.classList.add('cc-suggestion');
+            link.textContent = response.suggestion;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                emailField.value = response.suggestion;
+                message.innerHTML = '';
+
+                // Let the form (and this script, which validates the corrected address) know the field changed.
+                emailField.dispatchEvent(new Event('input', {bubbles: true}));
+                emailField.dispatchEvent(new Event('change', {bubbles: true}));
+                emailField.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+            });
+
+            message.append(link, parts.slice(1).join('%s'));
+        }
     }
 
     function set_loader(element) {
