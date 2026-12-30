@@ -41,10 +41,11 @@ Correct Contact provides **instant, real-time feedback** as users type their ema
 ### 🚀 Seamless Integration
 
 Works out-of-the-box with:
-- **WooCommerce** - Prevent checkout with invalid emails
-- **Easy Digital Downloads** - Block purchases on validation failure
 - **Any WordPress Form** - Validate any email field using CSS selectors
-- **Contact Forms** - Gravity Forms, Contact Form 7, WPForms, and more
+- **Checkouts (Pro)** - WooCommerce, Easy Digital Downloads, SureCart
+- **Forms (Pro)** - Contact Form 7, Formidable Forms, Gravity Forms, Ninja Forms, WPForms
+- **Affiliate programs (Pro)** - AffiliateWP, Easy Affiliate, SliceWP, Affiliates Manager
+- **Bulk Validation (Pro)** - Validate the addresses already in WordPress and your integrations
 
 ### 💰 Free, Without Limits
 
@@ -52,12 +53,16 @@ Works out-of-the-box with:
 
 Validation runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
 
-**Compare that to traditional services:**
-- ZeroBounce: $16/month for 2,000 validations
-- NeverBounce: $10 for 1,000 validations
-- Hunter.io: $49/month for 5,000 validations
+**Validating 5,000 existing addresses in bulk costs:**
+- Correct Contact Pro: €39/year (1 site), as often as you like
+- Kickbox: $40, every time
+- NeverBounce: $40, every time
+- ZeroBounce: $69, every time
+- Hunter.io: $149 (a month of the Growth plan: a verification costs half a credit, and Starter's 2,000 credits cover 4,000 addresses), every time
 
-With Correct Contact, you get **unlimited validations** for free.
+Prices as of December 2026, from the services' own pricing pages (pay-as-you-go where available, excluding VAT). Their real-time checks in your forms are paid per address, too.
+
+With Correct Contact, you get **unlimited real-time validations** for free.
 
 ### 🎯 Key Features
 
@@ -97,7 +102,7 @@ Correct Contact validates each address in PHP, on your own server:
 - **Blocked domains** - Rejects common typos of free email providers' domains (gmial.com, hotmial.com, outlok.com, yahoo.co, …) plus your own Blocked Domains
 - **DNS validation** - Verifies the domain can receive email: MX records, falling back to A/AAAA (RFC 5321), rejecting a null MX (RFC 7505)
 
-There's no mailbox (SMTP) check: most hosts block outgoing port 25 and many mail servers accept any address, so SMTP checks are unreliable and slow. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
+There's no mailbox (SMTP) check, on purpose: it says "yes" to anything on catch-all domains and adds little that's reliable, even for the paid services that sell it, at the cost of your customers' privacy. See the FAQ: "Does it check whether the mailbox exists?" Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
 
 ### 📊 Perfect For
 
@@ -107,12 +112,11 @@ There's no mailbox (SMTP) check: most hosts block outgoing port 25 and many mail
 - **SaaS platforms** - Validate user registrations
 - **Any WordPress site** - Catch typos in contact forms
 
-### 🔐 Security & Reliability
+### 🔐 Reliability
 
 - **No external service** - Nothing to go down, rate-limit or block you
 - **Graceful failure** - If DNS lookups don't work, users can still submit
 - **Transient caching** - DNS results are cached (a day; failed lookups 15 minutes)
-- **Secure AJAX** - Nonce verification on all requests
 
 ### 💡 Why Choose Correct Contact?
 
@@ -173,6 +177,8 @@ No. Correct Contact validates email addresses in PHP on your own WordPress serve
 
 Nothing. The plugin is free and validation runs on the server your site already uses. No per-validation fees, no usage limits.
 
+Correct Contact Pro adds one-click integrations, blocking invalid addresses on submit, and Bulk Validation, for €39 a year (1 site). Bulk Validation runs on your own server too, so it has no per-address fees: validating 5,000 existing addresses costs $40 to $149 at the paid verification services (December 2026), every time.
+
 = Is this GDPR compliant? =
 
 Correct Contact is GDPR-friendly by design: email addresses never leave your site. The only outside traffic is a DNS lookup of the domain (not the address), and no third party processes your customers' data. This makes compliance much simpler compared to third-party validation services.
@@ -191,11 +197,11 @@ Yes! Correct Contact works with any form that has an email field. By default it 
 
 = Does this work with WooCommerce? =
 
-Yes! Correct Contact has built-in WooCommerce integration. Enable "Prevent Submit on Failure" (Pro) in settings to block checkout when email validation fails.
+Yes! Correct Contact validates the email field at checkout as users type. Correct Contact Pro adds a one-click WooCommerce integration that validates on the server too: enable "Prevent Submit on Failure" to block checkout when email validation fails.
 
 = Does this work with Easy Digital Downloads? =
 
-Yes! Correct Contact has built-in EDD integration. Enable "Prevent Submit on Failure" (Pro) in settings to block checkout when email validation fails.
+Yes! Correct Contact validates the email field at checkout as users type. Correct Contact Pro adds a one-click Easy Digital Downloads integration that validates on the server too: enable "Prevent Submit on Failure" to block checkout when email validation fails.
 
 = Can I validate multiple email fields? =
 
@@ -209,7 +215,24 @@ Yes! Add multiple CSS selectors (comma-separated) in the plugin settings. The pl
 
 = Does it check whether the mailbox exists? =
 
-No. Most hosts block outgoing port 25 and many mail servers accept any address, so SMTP mailbox checks are unreliable and slow. Correct Contact catches typos in the domain (like gmial.com) and invalid addresses, but not a typo in the part before the @ on a real domain.
+No, on purpose. A mailbox (SMTP) check connects to the domain's mail server, asks whether it would accept mail for the address, and hangs up before sending anything. In practice, it rarely gives a reliable answer, no matter who runs it:
+
+* **Catch-all (accept-all) domains**, especially company domains, accept mail for any address. The server says "yes" to a typo too.
+* **Large providers don't play along:** some accept every address at this stage and bounce the message later, others throttle or block servers that keep asking.
+* **Greylisting:** many servers refuse the first attempt on purpose, so the answer is "try again later".
+* **It's slow:** seconds per address, too slow for checking a field while someone fills in your checkout.
+
+Paid verification services (ZeroBounce, NeverBounce, Hunter.io) run these checks for you and charge per address, but they face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "unknown" or "risky": a paid "we don't know". What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free.
+
+Bulk verification is charged per address too, every time you clean your list: checking 10,000 existing customers costs about as much as 10,000 checks at checkout. Correct Contact Pro's Bulk Validation has no per-address fees.
+
+They also cost your customers' privacy: every address is sent to a third party, often outside the EU, as soon as it's typed. Under the GDPR that makes them a processor of your customers' personal data, with a data processing agreement, a mention in your privacy policy and possibly transfers outside the EU to justify.
+
+And they're one more place your customers' data can leak from: a verification service holds the email addresses of the (would-be) customers of thousands of businesses, an attractive target now that attacks are increasingly automated, AI included. They're one more dependency, too: when the service is down, changes its API or raises its prices, or your credits run out, your validation depends on it.
+
+Correct Contact sends no email address anywhere: the only outside traffic is a DNS lookup of the domain, and there's no service, account or credit balance to depend on.
+
+Correct Contact catches typos in the domain (like gmial.com) and invalid addresses, but not a typo in the part before the @ on a real domain.
 
 = Can I add my own blocked domains? =
 

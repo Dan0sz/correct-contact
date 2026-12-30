@@ -67,15 +67,17 @@ Real-time validation with instant visual feedback catches typos **before** users
 
 ### Seamless Integration
 
-- **WooCommerce** - Block checkout on validation failure
-- **Easy Digital Downloads** - Prevent purchases with invalid emails
 - **Any WordPress form** - Use CSS selectors to target any email field
-- **Contact forms** - Gravity Forms, Contact Form 7, WPForms, Ninja Forms, etc.
+- **One-click integrations (Pro)** - Validate on the server, and block invalid addresses on submit with Prevent Submit on Failure:
+    - **Checkouts** - WooCommerce, Easy Digital Downloads, SureCart
+    - **Forms** - Contact Form 7, Formidable Forms, Gravity Forms, Ninja Forms, WPForms
+    - **Affiliate programs** - AffiliateWP, Easy Affiliate, SliceWP, Affiliates Manager
+- **Bulk Validation (Pro)** - Validate the addresses already in WordPress and your integrations
 
 ### Flexible Configuration
 
 - Target multiple email fields using CSS selectors
-- Enable/disable checkout blocking per platform
+- Enable/disable checkout blocking per platform (Pro)
 - Customize validation behavior
 - Advanced settings for power users
 
@@ -100,14 +102,23 @@ Real-time validation with instant visual feedback catches typos **before** users
 
 **No per-validation fees. No usage limits. No surprises.**
 
-| Service             | Cost      | Validations      |
-|---------------------|-----------|------------------|
-| **Correct Contact** | **Free**  | **Unlimited**    |
-| ZeroBounce          | $16/month | 2,000            |
-| NeverBounce         | $10       | 1,000 (one-time) |
-| Hunter.io           | $49/month | 5,000            |
+Real-time validation is free: it runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
 
-Validation runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
+### Validating 5,000 existing addresses in bulk
+
+| Service                 | 5,000 addresses         | Validating them again | Real-time checks in your forms |
+|-------------------------|-------------------------|-----------------------|--------------------------------|
+| **Correct Contact**     | Not included            | Not included          | **Free, unlimited**            |
+| **Correct Contact Pro** | **€39/year, unlimited** | **Included**          | **Included, unlimited**        |
+| Kickbox                 | $40                     | $40, every time       | Paid per address               |
+| NeverBounce             | $40                     | $40, every time       | Paid per address               |
+| ZeroBounce              | $69                     | $69, every time       | Paid per address               |
+| Hunter.io               | $149¹                   | $149¹, every time     | Paid per address               |
+
+<sub>Prices as of December 2026, from the services' own pricing pages: the cheapest way to verify 5,000 addresses once (pay-as-you-go where available), excluding VAT. Correct Contact Pro: Personal licence, 1 site.<br>
+¹ Hunter.io has no pay-as-you-go: a verification costs half a credit, and the Starter plan's 2,000 credits a month cover 4,000 addresses, so 5,000 takes a month of the Growth plan.</sub>
+
+Correct Contact Pro's Bulk Validation scans the addresses already in WordPress and your enabled integrations, on your own server, as often as you like. The paid services charge for every address, on every run.
 
 ---
 
@@ -164,7 +175,7 @@ Real-time Feedback to User
 1. **User types email** - JavaScript captures input
 2. **AJAX request** - Sent to WordPress
 3. **Validation** - Your WordPress server validates the email in PHP
-4. **Result cached** - A domain's DNS check is cached (a day, failed lookups 15 minutes). Lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site; `correct_contact_rate_limits` filter): over the limit, the address isn't checked and nobody is stopped
+4. **Result cached** - A domain's DNS check is cached (a day, failed lookups 15 minutes).
 5. **Visual feedback** - User sees checkmark or warning
 
 ### Validation Checks
@@ -175,7 +186,30 @@ The plugin performs:
 - **Blocked domains** - Rejects common typos of free email providers' domains (`gmial.com`, `hotmial.com`, `outlok.com`, `yahoo.co`, …) plus your own Blocked Domains. Developers can change the list with the `correct_contact_blocked_domains` filter
 - **DNS validation** - Verifies the domain can receive email: it looks up MX records, falls back to A/AAAA records (RFC 5321), and rejects a null MX (RFC 7505)
 
-**What it doesn't check:** whether the mailbox itself exists. Most hosts block outgoing port 25 and many mail servers accept any address, so SMTP mailbox checks are unreliable and slow. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
+**What it doesn't check:** whether the mailbox itself exists. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain. Here's why.
+
+### Why there's no mailbox (SMTP) check
+
+A mailbox check connects to the domain's mail server, asks whether it would accept mail for the address (`RCPT TO`), and hangs up before sending anything. It sounds like the final answer. In practice, it rarely is, no matter who runs it:
+
+- **Catch-all (accept-all) domains** - Many domains, especially company domains, accept mail for *any* address and sort it out later. The server says "yes" to `jan@company.com` and to `typo-jna@company.com` alike, so the answer tells you nothing.
+- **Large providers don't play along** - Some accept every address at this stage and bounce the message later. Others throttle or block servers that keep asking without sending.
+- **Greylisting and temporary errors** - Many servers refuse the first attempt from an unknown sender on purpose. The result is "try again later", not "yes" or "no".
+- **It's slow** - A mail server conversation takes seconds, sometimes far longer. That's too slow for checking a field while someone fills in your checkout.
+
+Even where it works, the answer is often "maybe". Even where it says "yes", a typo can still land on a real mailbox.
+
+**What about paid verification services?** Services like ZeroBounce, NeverBounce and Hunter.io run these checks for you, and you pay for every address. They face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "accept-all", "unknown" or "risky": a paid answer of "we don't know", often for exactly the addresses you wanted an answer for. What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free, on your own server.
+
+Bulk verification works the same way: you pay per address, every time you clean your list. Checking 10,000 existing customers costs about as much as 10,000 checks at checkout. Correct Contact Pro's Bulk Validation scans the addresses already in WordPress and your integrations, as often as you like, without per-address fees.
+
+**And it costs your customers' privacy.** Every address is sent to a third party, often outside the EU, as soon as it's typed (not only when the form is submitted). That makes the service a processor of your customers' personal data under the GDPR: you need a data processing agreement, have to mention it in your privacy policy, and may have to justify transfers outside the EU.
+
+**It's one more place your customers' data can leak from.** A verification service holds the email addresses of the customers, and would-be customers, of thousands of businesses. Attacks are increasingly automated, AI included, and a database like that is an attractive target. Before you send every address on your site to a third party, ask yourself whether you'd want to explain that after a breach.
+
+**And it's one more dependency.** When the service is down, slow, changes its API or raises its prices, your checkout depends on it. When your credits run out, validation stops.
+
+Correct Contact sends no email address anywhere. The only outside traffic is a DNS lookup of the domain, and there's no service, account or credit balance to depend on.
 
 ---
 
@@ -212,7 +246,7 @@ The plugin performs:
 
 ---
 
-## 🔐 Security & Privacy
+## 🔐 Privacy
 
 ### Data Privacy
 
@@ -224,13 +258,6 @@ The plugin performs:
 ### GDPR Compliance
 
 Since validation happens on your own WordPress server, email addresses never leave your site, and there's no third party processing them. Correct Contact is GDPR-friendly by design, which makes compliance much simpler compared to third-party validation services.
-
-### Security Features
-
-- **Nonce verification** - CSRF protection on all AJAX requests
-- **Capability checks** - Admin functions require `manage_options`
-- **Input sanitization** - All user input properly sanitized
-- **Output escaping** - All output properly escaped
 
 ---
 
@@ -260,17 +287,20 @@ correct-contact/
 ├── assets/
 │   ├── css/              # Stylesheets
 │   ├── js/               # JavaScript files
-│   └── images/           # Icons and images
+│   ├── images/           # Icons and images
+│   └── lib/select2/      # Select2, bundled for the settings page
 ├── src/
 │   ├── Admin/            # Admin interface
 │   │   └── Settings.php  # Settings page
 │   ├── Ajax.php          # Frontend AJAX handlers
 │   ├── Options.php       # Options management
 │   ├── Plugin.php        # Main plugin class
+│   ├── RateLimiter.php   # Limits DNS lookups of domains that aren't cached yet
 │   └── Validator.php     # Email validation (syntax, blocked domains, DNS)
 ├── vendor/               # Composer dependencies
 ├── composer.json         # Composer configuration
 ├── correct-contact.php   # Plugin entry point
+├── uninstall.php         # Removes settings and cached DNS checks on delete
 └── README.md            # This file
 ```
 
@@ -379,16 +409,15 @@ Catch typos in contact forms to ensure you can reach out to leads.
 ### Validation Speed
 
 - **Validation time**: Milliseconds (plus the AJAX round trip)
-- **Cached results**: Instant (stored for 10 minutes)
-- **DNS cache**: A day per domain (failed lookups: 15 minutes)
+- **DNS cache**: A day per domain (failed lookups: 15 minutes), so a repeated domain is instant
 - **Graceful degradation**: Forms work even if validation fails (e.g. when DNS lookups don't work on the server)
 
 ### Resource Usage
 
 - **Server load**: Minimal (a syntax check, a list lookup and a cached DNS query)
 - **Database queries**: None (uses WordPress transients)
-- **JavaScript size**: ~3KB (minified)
-- **CSS size**: ~1KB (minified)
+- **JavaScript size**: ~1KB (minified)
+- **CSS size**: <1KB (minified)
 
 ---
 
