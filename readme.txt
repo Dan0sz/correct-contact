@@ -41,10 +41,11 @@ Correct Contact provides **instant, real-time feedback** as users type their ema
 ### 🚀 Seamless Integration
 
 Works out-of-the-box with:
-- **WooCommerce** - Prevent checkout with invalid emails
-- **Easy Digital Downloads** - Block purchases on validation failure
 - **Any WordPress Form** - Validate any email field using CSS selectors
-- **Contact Forms** - Gravity Forms, Contact Form 7, WPForms, and more
+- **Checkouts (Pro)** - WooCommerce, Easy Digital Downloads, SureCart
+- **Forms (Pro)** - Contact Form 7, Formidable Forms, Gravity Forms, Ninja Forms, WPForms
+- **Affiliate programs (Pro)** - AffiliateWP, Easy Affiliate, SliceWP, Affiliates Manager
+- **Bulk Validation (Pro)** - Validate the addresses already in WordPress and your integrations
 
 ### 💰 Free, Without Limits
 
@@ -52,12 +53,16 @@ Works out-of-the-box with:
 
 Validation runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
 
-**Compare that to traditional services:**
-- ZeroBounce: $16/month for 2,000 validations
-- NeverBounce: $10 for 1,000 validations
-- Hunter.io: $49/month for 5,000 validations
+**Validating 5,000 existing addresses in bulk costs:**
+- Correct Contact Pro: €29/year (1 site), as often as you like
+- Kickbox: $40, every time
+- NeverBounce: $40, every time
+- ZeroBounce: $69, every time
+- Hunter.io: $149 (a month of the Growth plan: a verification costs half a credit, and Starter's 2,000 credits cover 4,000 addresses), every time
 
-With Correct Contact, you get **unlimited validations** for free.
+Prices as of December 2026, from the services' own pricing pages (pay-as-you-go where available, excluding VAT). Their real-time checks in your forms are paid per address, too.
+
+With Correct Contact, you get **unlimited real-time validations** for free.
 
 ### 🎯 Key Features
 
@@ -173,6 +178,8 @@ No. Correct Contact validates email addresses in PHP on your own WordPress serve
 
 Nothing. The plugin is free and validation runs on the server your site already uses. No per-validation fees, no usage limits.
 
+Correct Contact Pro adds one-click integrations, blocking invalid addresses on submit, and Bulk Validation, for €29 a year (1 site). Bulk Validation runs on your own server too, so it has no per-address fees: validating 5,000 existing addresses costs $40 to $149 at the paid verification services (December 2026), every time.
+
 = Is this GDPR compliant? =
 
 Correct Contact is GDPR-friendly by design: email addresses never leave your site. The only outside traffic is a DNS lookup of the domain (not the address), and no third party processes your customers' data. This makes compliance much simpler compared to third-party validation services.
@@ -191,11 +198,11 @@ Yes! Correct Contact works with any form that has an email field. By default it 
 
 = Does this work with WooCommerce? =
 
-Yes! Correct Contact has built-in WooCommerce integration. Enable "Prevent Submit on Failure" (Pro) in settings to block checkout when email validation fails.
+Yes! Correct Contact validates the email field at checkout as users type. Correct Contact Pro adds a one-click WooCommerce integration that validates on the server too: enable "Prevent Submit on Failure" to block checkout when email validation fails.
 
 = Does this work with Easy Digital Downloads? =
 
-Yes! Correct Contact has built-in EDD integration. Enable "Prevent Submit on Failure" (Pro) in settings to block checkout when email validation fails.
+Yes! Correct Contact validates the email field at checkout as users type. Correct Contact Pro adds a one-click Easy Digital Downloads integration that validates on the server too: enable "Prevent Submit on Failure" to block checkout when email validation fails.
 
 = Can I validate multiple email fields? =
 

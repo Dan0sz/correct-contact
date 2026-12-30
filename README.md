@@ -67,15 +67,17 @@ Real-time validation with instant visual feedback catches typos **before** users
 
 ### Seamless Integration
 
-- **WooCommerce** - Block checkout on validation failure
-- **Easy Digital Downloads** - Prevent purchases with invalid emails
 - **Any WordPress form** - Use CSS selectors to target any email field
-- **Contact forms** - Gravity Forms, Contact Form 7, WPForms, Ninja Forms, etc.
+- **One-click integrations (Pro)** - Validate on the server, and block invalid addresses on submit with Prevent Submit on Failure:
+    - **Checkouts** - WooCommerce, Easy Digital Downloads, SureCart
+    - **Forms** - Contact Form 7, Formidable Forms, Gravity Forms, Ninja Forms, WPForms
+    - **Affiliate programs** - AffiliateWP, Easy Affiliate, SliceWP, Affiliates Manager
+- **Bulk Validation (Pro)** - Validate the addresses already in WordPress and your integrations
 
 ### Flexible Configuration
 
 - Target multiple email fields using CSS selectors
-- Enable/disable checkout blocking per platform
+- Enable/disable checkout blocking per platform (Pro)
 - Customize validation behavior
 - Advanced settings for power users
 
@@ -100,14 +102,23 @@ Real-time validation with instant visual feedback catches typos **before** users
 
 **No per-validation fees. No usage limits. No surprises.**
 
-| Service             | Cost      | Validations      |
-|---------------------|-----------|------------------|
-| **Correct Contact** | **Free**  | **Unlimited**    |
-| ZeroBounce          | $16/month | 2,000            |
-| NeverBounce         | $10       | 1,000 (one-time) |
-| Hunter.io           | $49/month | 5,000            |
+Real-time validation is free: it runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
 
-Validation runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
+### Validating 5,000 existing addresses in bulk
+
+| Service                 | 5,000 addresses         | Validating them again | Real-time checks in your forms |
+|-------------------------|-------------------------|-----------------------|--------------------------------|
+| **Correct Contact**     | Not included            | Not included          | **Free, unlimited**            |
+| **Correct Contact Pro** | **€29/year, unlimited** | **Included**          | **Included, unlimited**        |
+| Kickbox                 | $40                     | $40, every time       | Paid per address               |
+| NeverBounce             | $40                     | $40, every time       | Paid per address               |
+| ZeroBounce              | $69                     | $69, every time       | Paid per address               |
+| Hunter.io               | $149¹                   | $149¹, every time     | Paid per address               |
+
+<sub>Prices as of December 2026, from the services' own pricing pages: the cheapest way to verify 5,000 addresses once (pay-as-you-go where available), excluding VAT. Correct Contact Pro: Personal licence, 1 site.<br>
+¹ Hunter.io has no pay-as-you-go: a verification costs half a credit, and the Starter plan's 2,000 credits a month cover 4,000 addresses, so 5,000 takes a month of the Growth plan.</sub>
+
+Correct Contact Pro's Bulk Validation scans the addresses already in WordPress and your enabled integrations, on your own server, as often as you like. The paid services charge for every address, on every run.
 
 ---
 
@@ -251,6 +262,7 @@ Since validation happens on your own WordPress server, email addresses never lea
 ### Security Features
 
 - **Nonce verification** - CSRF protection on all AJAX requests
+- **Rate limiting** - DNS lookups of uncached domains are limited, so nobody can tie up your site's PHP workers
 - **Capability checks** - Admin functions require `manage_options`
 - **Input sanitization** - All user input properly sanitized
 - **Output escaping** - All output properly escaped
@@ -283,17 +295,20 @@ correct-contact/
 ├── assets/
 │   ├── css/              # Stylesheets
 │   ├── js/               # JavaScript files
-│   └── images/           # Icons and images
+│   ├── images/           # Icons and images
+│   └── lib/select2/      # Select2, bundled for the settings page
 ├── src/
 │   ├── Admin/            # Admin interface
 │   │   └── Settings.php  # Settings page
 │   ├── Ajax.php          # Frontend AJAX handlers
 │   ├── Options.php       # Options management
 │   ├── Plugin.php        # Main plugin class
+│   ├── RateLimiter.php   # Limits DNS lookups of domains that aren't cached yet
 │   └── Validator.php     # Email validation (syntax, blocked domains, DNS)
 ├── vendor/               # Composer dependencies
 ├── composer.json         # Composer configuration
 ├── correct-contact.php   # Plugin entry point
+├── uninstall.php         # Removes settings and cached DNS checks on delete
 └── README.md            # This file
 ```
 
@@ -402,16 +417,16 @@ Catch typos in contact forms to ensure you can reach out to leads.
 ### Validation Speed
 
 - **Validation time**: Milliseconds (plus the AJAX round trip)
-- **Cached results**: Instant (stored for 10 minutes)
-- **DNS cache**: A day per domain (failed lookups: 15 minutes)
+- **DNS cache**: A day per domain (failed lookups: 15 minutes), so a repeated domain is instant
+- **Rate limit**: Lookups of domains that aren't cached yet are limited to 10 per minute per IP address and 30 for the whole site. Over the limit, the address isn't checked and nobody is stopped
 - **Graceful degradation**: Forms work even if validation fails (e.g. when DNS lookups don't work on the server)
 
 ### Resource Usage
 
 - **Server load**: Minimal (a syntax check, a list lookup and a cached DNS query)
 - **Database queries**: None (uses WordPress transients)
-- **JavaScript size**: ~3KB (minified)
-- **CSS size**: ~1KB (minified)
+- **JavaScript size**: ~1KB (minified)
+- **CSS size**: <1KB (minified)
 
 ---
 
