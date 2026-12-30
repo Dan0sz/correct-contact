@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (add_message === true) {
-                message.innerHTML = '<sup><em>' + response.message + '</em></sup>';
+                set_message(message, response, emailField);
             } else {
                 message.innerHTML = '';
             }
@@ -95,6 +95,48 @@ document.addEventListener('DOMContentLoaded', () => {
         emailField.insertAdjacentElement('afterend', message);
 
         return message;
+    }
+
+    /**
+     * A suggestion (the address that was probably meant) replaces %s in the message, as a link that corrects the field.
+     * Added as text: it contains what the user typed.
+     *
+     * @param {HTMLElement} message
+     * @param {{message: string, suggestion?: string}} response
+     * @param {HTMLInputElement} emailField
+     */
+    function set_message(message, response, emailField) {
+        const text = document.createElement('em');
+        const parts = response.message.split('%s');
+
+        text.append(parts[0]);
+
+        if (response.suggestion && parts.length > 1) {
+            const link = document.createElement('a');
+
+            link.href = '#';
+            link.classList.add('cc-suggestion');
+            link.textContent = response.suggestion;
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                emailField.value = response.suggestion;
+                message.innerHTML = '';
+
+                // Let the form (and this script, which validates the corrected address) know the field changed.
+                emailField.dispatchEvent(new Event('input', {bubbles: true}));
+                emailField.dispatchEvent(new Event('change', {bubbles: true}));
+                emailField.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+            });
+
+            text.append(link, parts.slice(1).join('%s'));
+        }
+
+        const sup = document.createElement('sup');
+
+        sup.append(text);
+        message.innerHTML = '';
+        message.append(sup);
     }
 
     function set_loader(element) {

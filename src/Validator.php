@@ -23,41 +23,42 @@ use CorrectContact\Admin\Settings;
  */
 class Validator {
 	/**
-	 * Common typos of free email providers' domains. They exist and accept mail (often typosquatters), so the DNS
-	 * check lets them through. Domains that don't resolve are left out: the DNS check already rejects them.
+	 * Common typos of free email providers' domains, and the domain that was meant. They exist and accept mail (often
+	 * typosquatters), so the DNS check lets them through. Domains that don't resolve are left out: the DNS check already
+	 * rejects them.
 	 */
 	const BLOCKED_DOMAINS = [
-		'gmial.com',
-		'gmali.com',
-		'gamil.com',
-		'gnail.com',
-		'gmeil.com',
-		'gimail.com',
-		'gmail.co',
-		'gmail.cm',
-		'gmail.nl',
-		'hotmial.com',
-		'hotmal.com',
-		'hotmil.com',
-		'hotnail.com',
-		'hotmaill.com',
-		'homail.com',
-		'hotamil.com',
-		'hotmial.nl',
-		'outlok.com',
-		'outllook.com',
-		'otlook.com',
-		'outloo.com',
-		'outlook.co',
-		'live.co',
-		'yaho.com',
-		'yahooo.com',
-		'yhoo.com',
-		'yahho.com',
-		'yahoo.co',
-		'iclod.com',
-		'icoud.com',
-		'iclould.com',
+		'gmial.com'    => 'gmail.com',
+		'gmali.com'    => 'gmail.com',
+		'gamil.com'    => 'gmail.com',
+		'gnail.com'    => 'gmail.com',
+		'gmeil.com'    => 'gmail.com',
+		'gimail.com'   => 'gmail.com',
+		'gmail.co'     => 'gmail.com',
+		'gmail.cm'     => 'gmail.com',
+		'gmail.nl'     => 'gmail.com',
+		'hotmial.com'  => 'hotmail.com',
+		'hotmal.com'   => 'hotmail.com',
+		'hotmil.com'   => 'hotmail.com',
+		'hotnail.com'  => 'hotmail.com',
+		'hotmaill.com' => 'hotmail.com',
+		'homail.com'   => 'hotmail.com',
+		'hotamil.com'  => 'hotmail.com',
+		'hotmial.nl'   => 'hotmail.nl',
+		'outlok.com'   => 'outlook.com',
+		'outllook.com' => 'outlook.com',
+		'otlook.com'   => 'outlook.com',
+		'outloo.com'   => 'outlook.com',
+		'outlook.co'   => 'outlook.com',
+		'live.co'      => 'live.com',
+		'yaho.com'     => 'yahoo.com',
+		'yahooo.com'   => 'yahoo.com',
+		'yhoo.com'     => 'yahoo.com',
+		'yahho.com'    => 'yahoo.com',
+		'yahoo.co'     => 'yahoo.com',
+		'iclod.com'    => 'icloud.com',
+		'icoud.com'    => 'icloud.com',
+		'iclould.com'  => 'icloud.com',
 	];
 
 	/**
@@ -100,8 +101,11 @@ class Validator {
 	/**
 	 * @param string $email
 	 *
-	 * @return array{success: bool, code: int} Code 400 if the address isn't a valid email address, 408 if the DNS lookup
-	 *                                         didn't work on this server (so it couldn't be checked), else 200.
+	 * @return array{success: bool, code: int, suggestion?: string} Code 400 if the address isn't a valid email address,
+	 *                                                             408 if the DNS lookup didn't work on this server (so
+	 *                                                             it couldn't be checked), else 200. A suggestion is the
+	 *                                                             address that was probably meant, if its domain is a
+	 *                                                             known typo.
 	 */
 	public function verify( $email ) {
 		$email = trim( (string) $email );
@@ -144,7 +148,7 @@ class Validator {
 			return [
 				'success' => false,
 				'code'    => 200,
-			];
+			] + $this->get_suggestion( substr( $email, 0, $at ), $domain );
 		}
 
 		$accepts_mail = $this->accepts_mail( $domain );
@@ -189,9 +193,23 @@ class Validator {
 	 */
 	public function is_blocked( $domain ) {
 		$custom  = preg_split( '/[\s,]+/', strtolower( (string) Options::get( Settings::BLOCKED_DOMAINS ) ), - 1, PREG_SPLIT_NO_EMPTY );
-		$blocked = apply_filters( 'correct_contact_blocked_domains', array_merge( self::BLOCKED_DOMAINS, $custom ) );
+		$blocked = apply_filters( 'correct_contact_blocked_domains', array_merge( array_keys( self::BLOCKED_DOMAINS ), $custom ) );
 
 		return in_array( $domain, (array) $blocked, true );
+	}
+
+	/**
+	 * @param string $local  The part before the @.
+	 * @param string $domain A blocked domain.
+	 *
+	 * @return array{suggestion?: string} Empty if it isn't a known typo (e.g. a domain from the settings).
+	 */
+	private function get_suggestion( $local, $domain ) {
+		if ( ! isset( self::BLOCKED_DOMAINS[ $domain ] ) ) {
+			return [];
+		}
+
+		return [ 'suggestion' => $local . '@' . self::BLOCKED_DOMAINS[ $domain ] ];
 	}
 
 	/**

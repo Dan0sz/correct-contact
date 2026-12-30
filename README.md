@@ -183,7 +183,7 @@ Real-time Feedback to User
 The plugin performs:
 
 - **Syntax validation** - Email format checking with PHP's `filter_var()`. Internationalized addresses (e.g. `jan@bücher.de`) are supported via punycode when the `intl` extension is available
-- **Blocked domains** - Rejects common typos of free email providers' domains (`gmial.com`, `hotmial.com`, `outlok.com`, `yahoo.co`, …) plus your own Blocked Domains. Developers can change the list with the `correct_contact_blocked_domains` filter
+- **Blocked domains** - Rejects common typos of free email providers' domains (`gmial.com`, `hotmial.com`, `outlok.com`, `yahoo.co`, …) plus your own Blocked Domains. For a known typo it suggests the address that was probably meant ("Did you mean jan@gmail.com?"): one click corrects the field. Developers can change the list with the `correct_contact_blocked_domains` filter
 - **DNS validation** - Verifies the domain can receive email: it looks up MX records, falls back to A/AAAA records (RFC 5321), and rejects a null MX (RFC 7505)
 
 **What it doesn't check:** whether the mailbox itself exists. Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain. Here's why.
