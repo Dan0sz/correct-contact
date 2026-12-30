@@ -35,6 +35,11 @@ class Settings {
 
     const VALIDATION_RESULTS = 'validation_results';
 
+    /**
+     * The version of Select2 in assets/lib/select2.
+     */
+    const SELECT2_VERSION = '4.1.0-rc.0';
+
     /** @var string */
     private $active_tab = '';
 
@@ -228,20 +233,39 @@ class Settings {
         wp_register_script( 'cc-admin', false, [], false, true );
         wp_enqueue_script( 'cc-admin' );
 
-        // Enqueue Select2
-        wp_enqueue_style( 'select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css' );
-        wp_enqueue_script( 'select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js' );
+        // Select2 is bundled, so the settings page doesn't load anything from a third party. Its own handle: WooCommerce
+        // registers an older Select2 as "select2".
+        wp_enqueue_style( 'correct-contact-select2', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/lib/select2/select2.min.css', [], self::SELECT2_VERSION );
+        wp_enqueue_script( 'correct-contact-select2', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/lib/select2/select2.min.js', [ 'jquery' ], self::SELECT2_VERSION, true );
 
-        wp_add_inline_script( 'select2', "
-			document.addEventListener('DOMContentLoaded', function() {
-                if (typeof jQuery !== 'undefined') {
-                    jQuery('#field_selectors').select2({
+        // A Select2 loaded before it (e.g. by another plugin) would stop the bundled one from installing itself, or lend it
+        // its module loader: set it aside while the bundled one loads, use the bundled one for the selectors field, and
+        // give the other one back for its own fields.
+        wp_add_inline_script(
+            'correct-contact-select2',
+            "window.ccOtherSelect2 = jQuery.fn.select2;
+            delete jQuery.fn.select2;",
+            'before'
+        );
+
+        wp_add_inline_script( 'correct-contact-select2', "
+			(function() {
+                var select2 = jQuery.fn.select2;
+
+                if (window.ccOtherSelect2) {
+                    jQuery.fn.select2 = window.ccOtherSelect2;
+                }
+
+                delete window.ccOtherSelect2;
+
+                document.addEventListener('DOMContentLoaded', function() {
+                    select2.call(jQuery('#field_selectors'), {
                         tags: true,
                         tokenSeparators: [',', ' '],
-                        placeholder: '" . __( 'Add selectors...', 'correct-contact' ) . "'
+                        placeholder: '" . esc_js( __( 'Add selectors...', 'correct-contact' ) ) . "'
                     });
-                }
-			});
+                });
+			})();
 		" );
 
         // The results table is inside the settings table, whose tbody WordPress also gives its row toggle: stop the click
