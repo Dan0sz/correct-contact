@@ -35,6 +35,11 @@ class Settings {
 
     const VALIDATION_RESULTS = 'validation_results';
 
+    /**
+     * The version of Select2 in assets/lib/select2.
+     */
+    const SELECT2_VERSION = '4.1.0-rc.0';
+
     /** @var string */
     private $active_tab = '';
 
@@ -228,11 +233,12 @@ class Settings {
         wp_register_script( 'cc-admin', false, [], false, true );
         wp_enqueue_script( 'cc-admin' );
 
-        // Enqueue Select2
-        wp_enqueue_style( 'select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css' );
-        wp_enqueue_script( 'select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js' );
+        // Select2 is bundled, so the settings page doesn't load anything from a third party. Its own handle: WooCommerce
+        // registers an older Select2 as "select2".
+        wp_enqueue_style( 'correct-contact-select2', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/lib/select2/select2.min.css', [], self::SELECT2_VERSION );
+        wp_enqueue_script( 'correct-contact-select2', plugin_dir_url( CC_PLUGIN_FILE ) . 'assets/lib/select2/select2.min.js', [ 'jquery' ], self::SELECT2_VERSION, true );
 
-        wp_add_inline_script( 'select2', "
+        wp_add_inline_script( 'correct-contact-select2', "
 			document.addEventListener('DOMContentLoaded', function() {
                 if (typeof jQuery !== 'undefined') {
                     jQuery('#field_selectors').select2({
