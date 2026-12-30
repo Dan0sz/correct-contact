@@ -43,7 +43,7 @@ Real-time validation with instant visual feedback catches typos **before** users
 | Status        | Indicator       | Meaning                        |
 |---------------|-----------------|--------------------------------|
 | ✅ Valid       | Green checkmark | Email validated successfully   |
-| ⚠️ Invalid    | Orange warning  | Typo detected or invalid email |
+| ⚠️ Invalid    | Orange message  | Typo detected or invalid email, with a suggestion for a known typo |
 | 🔄 Validating | Loading spinner | Validation in progress         |
 | 💬 Message    | Helper text     | Clear guidance for users       |
 

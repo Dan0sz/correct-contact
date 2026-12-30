@@ -32,7 +32,7 @@ Correct Contact provides **instant, real-time feedback** as users type their ema
 
 **Visual Feedback:**
 - ✅ **Green checkmark** - Email validated successfully
-- ⚠️ **Orange warning** - Invalid email or typo detected
+- ⚠️ **Orange message** - Invalid email or typo detected, with a suggestion for a known typo
 - 🔄 **Loading indicator** - Validation in progress
 - 💬 **Helpful messages** - Clear guidance for users
 
@@ -251,7 +251,7 @@ Deactivate and delete the plugin from WordPress. Deleting it removes its setting
 == Screenshots ==
 
 1. **Real-time validation** - Green checkmark shows valid email
-2. **Typo detection** - Orange warning catches invalid emails
+2. **Typo detection** - An orange message below the field, with a suggestion for a known typo
 3. **Advanced settings** - Add your own Blocked Domains
 4. **Settings page** - Configure validation behavior
 5. **Field configuration** - Add CSS selectors for email fields
