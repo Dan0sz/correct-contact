@@ -4,7 +4,7 @@ Tags: email validation, email verification, privacy, woocommerce, easy digital d
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -217,7 +217,7 @@ Yes. Add them under **Settings > Correct Contact > Advanced > Blocked Domains**,
 
 = How do I uninstall the plugin? =
 
-Deactivate and delete the plugin from WordPress. There's no external service or server to clean up.
+Deactivate and delete the plugin from WordPress. Deleting it removes its settings and cached DNS checks. There's no external service or server to clean up.
 
 = Where can I get support? =
 
@@ -235,6 +235,13 @@ Deactivate and delete the plugin from WordPress. There's no external service or 
 6. **WooCommerce integration** - Block checkout on validation failure
 
 == Changelog ==
+
+= 1.2.3 =
+* Security: lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site), so nobody can tie up the site by sending addresses at domains whose name servers don't answer. Over the limit, an address isn't checked: nobody is stopped and no message is shown.
+* Security: a check no longer stores its result per email address in the database.
+* Select2 is bundled with the plugin instead of loaded from a CDN. It's no longer replaced by WooCommerce's older copy.
+* Deleting the plugin removes its settings and cached DNS checks.
+* Correct Contact Pro can show its own name in Correct Contact's admin.
 
 = 1.2.2 =
 * Added: Only Show Invalid Results setting on the Bulk Validation tab (Pro).

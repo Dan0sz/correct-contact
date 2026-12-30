@@ -2,7 +2,7 @@
 
 **Privacy-first email validation for WordPress. Validate emails in real-time on your own WordPress server.**
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-1.2.2-blue.svg)](https://github.com/Dan0sz/correct-contact)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-1.2.3-blue.svg)](https://github.com/Dan0sz/correct-contact)
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D7.4-8892BF.svg)](https://php.net/)
 [![WordPress Version](https://img.shields.io/badge/wordpress-%3E%3D5.0-21759B.svg)](https://wordpress.org/)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-red.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -164,7 +164,7 @@ Real-time Feedback to User
 1. **User types email** - JavaScript captures input
 2. **AJAX request** - Sent to WordPress
 3. **Validation** - Your WordPress server validates the email in PHP
-4. **Result cached** - Stored in WordPress transient (10 minutes); DNS results are cached separately (a day, failed lookups 15 minutes)
+4. **Result cached** - A domain's DNS check is cached (a day, failed lookups 15 minutes). Lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site; `correct_contact_rate_limits` filter): over the limit, the address isn't checked and nobody is stopped
 5. **Visual feedback** - User sees checkmark or warning
 
 ### Validation Checks
