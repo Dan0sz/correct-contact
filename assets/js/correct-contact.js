@@ -16,8 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // A check that's still running is for the previous address: its answer is ignored, so it can't end the loader.
         emailField.classList.remove('cc-success');
         emailField.classList.remove('cc-warning');
+        emailField.classList.remove('cc-loading');
     });
 
     document.addEventListener('focusout', (e) => {
