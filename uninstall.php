@@ -18,9 +18,9 @@ function correct_contact_uninstall_site() {
 
 	delete_option( 'correct_contact_options' );
 
-	// The cached DNS checks, and the results per address that older versions stored. With a persistent object cache
-	// they aren't in the database: they expire there.
-	foreach ( [ 'cc_domain_', 'cc_valid_' ] as $prefix ) {
+	// The cached DNS checks, the rate limits' counts, and the results per address that older versions stored. With a
+	// persistent object cache they aren't in the database: they expire there.
+	foreach ( [ 'cc_domain_', 'cc_rate_', 'cc_valid_' ] as $prefix ) {
 		$wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM $wpdb->options WHERE option_name LIKE %s OR option_name LIKE %s",

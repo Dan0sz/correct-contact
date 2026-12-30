@@ -86,6 +86,17 @@ class Validator {
 	/** @var bool|null Whether DNS lookups work on this server; null until it's checked. */
 	private $resolver_working = null;
 
+	/** @var RateLimiter|null */
+	private $rate_limiter;
+
+	/**
+	 * @param bool $rate_limited Whether lookups of domains that aren't cached yet are limited (see RateLimiter). Leave it
+	 *                           on for anything a visitor can trigger.
+	 */
+	public function __construct( $rate_limited = true ) {
+		$this->rate_limiter = $rate_limited ? new RateLimiter() : null;
+	}
+
 	/**
 	 * @param string $email
 	 *
@@ -186,7 +197,7 @@ class Validator {
 	/**
 	 * @param string $domain
 	 *
-	 * @return bool|null Null if DNS lookups don't work on this server.
+	 * @return bool|null Null if DNS lookups don't work on this server, or the lookup is over the limit.
 	 */
 	private function accepts_mail( $domain ) {
 		$cache_label = sprintf( self::DNS_CACHE_LABEL, md5( $domain ) );
@@ -194,6 +205,11 @@ class Validator {
 
 		if ( $cached !== false ) {
 			return self::CACHED_RESULTS[ $cached ] ?? null;
+		}
+
+		// Over the limit, the domain couldn't be checked. That isn't cached: it's this visitor's or this minute's limit.
+		if ( $this->rate_limiter && ! $this->rate_limiter->allow() ) {
+			return null;
 		}
 
 		$accepts_mail = $this->lookup( $domain );
