@@ -54,7 +54,7 @@ Works out-of-the-box with:
 Validation runs on the server your site already uses, so there's nothing extra to pay for. Validate 10 emails or 10,000 emails—it's free either way.
 
 **Validating 5,000 existing addresses in bulk costs:**
-- Correct Contact Pro: €29/year (1 site), as often as you like
+- Correct Contact Pro: €39/year (1 site), as often as you like
 - Kickbox: $40, every time
 - NeverBounce: $40, every time
 - ZeroBounce: $69, every time
@@ -178,7 +178,7 @@ No. Correct Contact validates email addresses in PHP on your own WordPress serve
 
 Nothing. The plugin is free and validation runs on the server your site already uses. No per-validation fees, no usage limits.
 
-Correct Contact Pro adds one-click integrations, blocking invalid addresses on submit, and Bulk Validation, for €29 a year (1 site). Bulk Validation runs on your own server too, so it has no per-address fees: validating 5,000 existing addresses costs $40 to $149 at the paid verification services (December 2026), every time.
+Correct Contact Pro adds one-click integrations, blocking invalid addresses on submit, and Bulk Validation, for €39 a year (1 site). Bulk Validation runs on your own server too, so it has no per-address fees: validating 5,000 existing addresses costs $40 to $149 at the paid verification services (December 2026), every time.
 
 = Is this GDPR compliant? =
 

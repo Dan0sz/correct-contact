@@ -109,7 +109,7 @@ Real-time validation is free: it runs on the server your site already uses, so t
 | Service                 | 5,000 addresses         | Validating them again | Real-time checks in your forms |
 |-------------------------|-------------------------|-----------------------|--------------------------------|
 | **Correct Contact**     | Not included            | Not included          | **Free, unlimited**            |
-| **Correct Contact Pro** | **€29/year, unlimited** | **Included**          | **Included, unlimited**        |
+| **Correct Contact Pro** | **€39/year, unlimited** | **Included**          | **Included, unlimited**        |
 | Kickbox                 | $40                     | $40, every time       | Paid per address               |
 | NeverBounce             | $40                     | $40, every time       | Paid per address               |
 | ZeroBounce              | $69                     | $69, every time       | Paid per address               |
