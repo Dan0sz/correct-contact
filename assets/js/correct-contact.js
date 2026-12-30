@@ -20,6 +20,13 @@ document.addEventListener('DOMContentLoaded', () => {
         emailField.classList.remove('cc-success');
         emailField.classList.remove('cc-warning');
         emailField.classList.remove('cc-loading');
+
+        // The message (and its suggestion) was for the previous address.
+        const next = emailField.nextElementSibling;
+
+        if (next && next.classList.contains('cc-message')) {
+            next.innerHTML = '';
+        }
     });
 
     document.addEventListener('focusout', (e) => {
