@@ -44,7 +44,7 @@ Works out-of-the-box with:
 - **Any WordPress Form** - Validate any email field using CSS selectors
 - **Checkouts (Pro)** - WooCommerce, Easy Digital Downloads, SureCart
 - **Forms (Pro)** - Contact Form 7, Formidable Forms, Gravity Forms, Ninja Forms, WPForms
-- **Affiliate programs (Pro)** - AffiliateWP, Easy Affiliate, SliceWP, Affiliates Manager
+- **Affiliate programs (Pro)** - AffiliateWP, Easy Affiliate, SliceWP, WP Affiliate Manager
 - **Bulk Validation (Pro)** - Validate the addresses already in WordPress and your integrations
 
 ### 💰 Free, Without Limits
