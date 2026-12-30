@@ -97,7 +97,7 @@ Correct Contact validates each address in PHP, on your own server:
 - **Blocked domains** - Rejects common typos of free email providers' domains (gmial.com, hotmial.com, outlok.com, yahoo.co, …) plus your own Blocked Domains
 - **DNS validation** - Verifies the domain can receive email: MX records, falling back to A/AAAA (RFC 5321), rejecting a null MX (RFC 7505)
 
-There's no mailbox (SMTP) check, on purpose: it's blocked on most hosts, says "yes" to anything on catch-all domains, and adds little that's reliable, at the cost of your customers' privacy. See the FAQ: "Does it check whether the mailbox exists?" Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
+There's no mailbox (SMTP) check, on purpose: it says "yes" to anything on catch-all domains and adds little that's reliable, even for paid services built for it, at the cost of your customers' privacy. See the FAQ: "Does it check whether the mailbox exists?" Correct Contact catches typos in the domain and invalid addresses, but not a typo in the part before the @ on a real domain.
 
 ### 📊 Perfect For
 
@@ -209,16 +209,17 @@ Yes! Add multiple CSS selectors (comma-separated) in the plugin settings. The pl
 
 = Does it check whether the mailbox exists? =
 
-No, on purpose. A mailbox (SMTP) check connects to the domain's mail server on port 25, asks whether it would accept mail for the address, and hangs up before sending anything. In practice, it rarely gives a reliable answer:
+No, on purpose. A mailbox (SMTP) check connects to the domain's mail server, asks whether it would accept mail for the address, and hangs up before sending anything. In practice, it rarely gives a reliable answer, even from a server that's set up for it:
 
-* **Port 25 is blocked** by most hosting providers and cloud platforms, to fight spam. On most WordPress hosts, the check can't even start.
 * **Catch-all (accept-all) domains**, especially company domains, accept mail for any address. The server says "yes" to a typo too.
 * **Large providers don't play along:** some accept every address at this stage and bounce the message later, others throttle or block servers that keep asking.
 * **Greylisting:** many servers refuse the first attempt on purpose, so the answer is "try again later".
 * **It harms your reputation:** a server that keeps connecting to mail servers without sending mail looks like a spammer, and can end up on a blocklist that hurts the delivery of your real emails.
 * **It's slow:** seconds per address, too slow for checking a field while someone fills in your checkout.
 
-Paid verification services (ZeroBounce, NeverBounce, Hunter.io) run these checks from their own servers and charge per address, but they face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "unknown" or "risky": a paid "we don't know". What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free.
+(Most WordPress hosts couldn't run it anyway: they block outgoing port 25, the port mail servers talk on.)
+
+Paid verification services (ZeroBounce, NeverBounce, Hunter.io) run these checks from their own servers, built for it, and charge per address, but they face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "unknown" or "risky": a paid "we don't know". What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free.
 
 They also cost your customers' privacy: every address is sent to a third party, often outside the EU, as soon as it's typed. Under the GDPR that makes them a processor of your customers' personal data, with a data processing agreement, a mention in your privacy policy and possibly transfers outside the EU to justify. Correct Contact sends no email address anywhere: the only outside traffic is a DNS lookup of the domain.
 

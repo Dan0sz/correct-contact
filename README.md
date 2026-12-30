@@ -179,9 +179,8 @@ The plugin performs:
 
 ### Why there's no mailbox (SMTP) check
 
-A mailbox check connects to the domain's mail server on port 25, asks whether it would accept mail for the address (`RCPT TO`), and hangs up before sending anything. It sounds like the final answer. In practice, it rarely is:
+A mailbox check connects to the domain's mail server, asks whether it would accept mail for the address (`RCPT TO`), and hangs up before sending anything. It sounds like the final answer. In practice, it rarely is, even from a server that's set up for it:
 
-- **Port 25 is blocked** - Most hosting providers and cloud platforms block outgoing connections on port 25 to fight spam. On most WordPress hosts, the check can't even start.
 - **Catch-all (accept-all) domains** - Many domains, especially company domains, accept mail for *any* address and sort it out later. The server says "yes" to `jan@company.com` and to `typo-jna@company.com` alike, so the answer tells you nothing.
 - **Large providers don't play along** - Some accept every address at this stage and bounce the message later. Others throttle or block servers that keep asking without sending.
 - **Greylisting and temporary errors** - Many servers refuse the first attempt from an unknown sender on purpose. The result is "try again later", not "yes" or "no".
@@ -190,7 +189,9 @@ A mailbox check connects to the domain's mail server on port 25, asks whether it
 
 Even where it works, the answer is often "maybe". Even where it says "yes", a typo can still land on a real mailbox.
 
-**What about paid verification services?** Services like ZeroBounce, NeverBounce and Hunter.io run these checks from their own servers, and you pay for every address. They face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "accept-all", "unknown" or "risky": a paid answer of "we don't know", often for exactly the addresses you wanted an answer for. What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free, on your own server.
+(Most WordPress hosts couldn't run it anyway: they block outgoing connections on port 25, the port mail servers talk on, to fight spam.)
+
+**What about paid verification services?** Services like ZeroBounce, NeverBounce and Hunter.io run these checks from their own servers, built for it, and you pay for every address. They face the same catch-all domains, providers and greylisting. That's why their results include statuses like "catch-all", "accept-all", "unknown" or "risky": a paid answer of "we don't know", often for exactly the addresses you wanted an answer for. What they catch reliably (invalid syntax, domains that don't exist or don't accept mail, common typos) is what Correct Contact checks for free, on your own server.
 
 And it costs your customers' privacy: every address is sent to a third party, often outside the EU, as soon as it's typed (not only when the form is submitted). That makes the service a processor of your customers' personal data under the GDPR: you need a data processing agreement, have to mention it in your privacy policy, and may have to justify transfers outside the EU. Correct Contact sends no email address anywhere. The only outside traffic is a DNS lookup of the domain.
 
