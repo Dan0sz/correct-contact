@@ -62,7 +62,7 @@ Validation runs on the server your site already uses, so there's nothing extra t
 
 Prices as of December 2026, from the services' own pricing pages (pay-as-you-go where available, excluding VAT). Their real-time checks in your forms are paid per address, too.
 
-With Correct Contact, you get **unlimited real-time validations** for free. Only lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site), to protect your site: over the limit, an address isn't checked and nobody is stopped.
+With Correct Contact, you get **unlimited real-time validations** for free.
 
 ### 🎯 Key Features
 
@@ -112,12 +112,11 @@ There's no mailbox (SMTP) check, on purpose: it says "yes" to anything on catch-
 - **SaaS platforms** - Validate user registrations
 - **Any WordPress site** - Catch typos in contact forms
 
-### 🔐 Security & Reliability
+### 🔐 Reliability
 
 - **No external service** - Nothing to go down, rate-limit or block you
 - **Graceful failure** - If DNS lookups don't work, users can still submit
 - **Transient caching** - DNS results are cached (a day; failed lookups 15 minutes)
-- **Secure AJAX** - Nonce verification on all requests
 
 ### 💡 Why Choose Correct Contact?
 

@@ -116,7 +116,6 @@ Real-time validation is free: it runs on the server your site already uses, so t
 | Hunter.io               | $149¹                   | $149¹, every time     | Paid per address               |
 
 <sub>Prices as of December 2026, from the services' own pricing pages: the cheapest way to verify 5,000 addresses once (pay-as-you-go where available), excluding VAT. Correct Contact Pro: Personal licence, 1 site.<br>
-Real-time checks: domains already checked (cached for a day) are unlimited. Lookups of new domains are rate limited (10 per minute per IP address, 30 for the whole site); over the limit, an address isn't checked and nobody is stopped.<br>
 ¹ Hunter.io has no pay-as-you-go: a verification costs half a credit, and the Starter plan's 2,000 credits a month cover 4,000 addresses, so 5,000 takes a month of the Growth plan.</sub>
 
 Correct Contact Pro's Bulk Validation scans the addresses already in WordPress and your enabled integrations, on your own server, as often as you like. The paid services charge for every address, on every run.
@@ -176,7 +175,7 @@ Real-time Feedback to User
 1. **User types email** - JavaScript captures input
 2. **AJAX request** - Sent to WordPress
 3. **Validation** - Your WordPress server validates the email in PHP
-4. **Result cached** - A domain's DNS check is cached (a day, failed lookups 15 minutes). Lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site; `correct_contact_rate_limits` filter): over the limit, the address isn't checked and nobody is stopped
+4. **Result cached** - A domain's DNS check is cached (a day, failed lookups 15 minutes).
 5. **Visual feedback** - User sees checkmark or warning
 
 ### Validation Checks
@@ -247,7 +246,7 @@ Correct Contact sends no email address anywhere. The only outside traffic is a D
 
 ---
 
-## 🔐 Security & Privacy
+## 🔐 Privacy
 
 ### Data Privacy
 
@@ -259,14 +258,6 @@ Correct Contact sends no email address anywhere. The only outside traffic is a D
 ### GDPR Compliance
 
 Since validation happens on your own WordPress server, email addresses never leave your site, and there's no third party processing them. Correct Contact is GDPR-friendly by design, which makes compliance much simpler compared to third-party validation services.
-
-### Security Features
-
-- **Nonce verification** - CSRF protection on all AJAX requests
-- **Rate limiting** - DNS lookups of domains that aren't cached yet are limited (10 per minute per IP address, 30 for the whole site), so a flood of addresses at domains whose name servers don't answer can only keep a few PHP workers waiting
-- **Capability checks** - Admin functions require `manage_options`
-- **Input sanitization** - All user input properly sanitized
-- **Output escaping** - All output properly escaped
 
 ---
 
@@ -419,7 +410,6 @@ Catch typos in contact forms to ensure you can reach out to leads.
 
 - **Validation time**: Milliseconds (plus the AJAX round trip)
 - **DNS cache**: A day per domain (failed lookups: 15 minutes), so a repeated domain is instant
-- **Rate limit**: Lookups of domains that aren't cached yet are limited to 10 per minute per IP address and 30 for the whole site. Over the limit, the address isn't checked and nobody is stopped
 - **Graceful degradation**: Forms work even if validation fails (e.g. when DNS lookups don't work on the server)
 
 ### Resource Usage
