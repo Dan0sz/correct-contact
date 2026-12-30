@@ -4,7 +4,7 @@ Tags: email validation, email verification, privacy, woocommerce, easy digital d
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -258,6 +258,12 @@ Deactivate and delete the plugin from WordPress. Deleting it removes its setting
 6. **WooCommerce integration** - Block checkout on validation failure
 
 == Changelog ==
+
+= 1.3.0 =
+* Added: for a common typo of a free email provider's domain (gmial.com, hotmial.com, outlok.com, …) the message suggests the address that was probably meant: "Did you mean jan@gmail.com?" One click corrects the field and checks it again.
+* The message below the field has a new look: an orange warning icon in front, in readable orange text. The field itself only shows the green check for a valid address.
+* WPForms' own email suggestion is turned off, so a form shows one suggestion instead of two.
+* A check that's still running when the address changes no longer leaves the loader or an old message behind.
 
 = 1.2.3 =
 * Security: lookups of domains that aren't cached yet are rate limited (10 per minute per IP address, 30 for the whole site), so nobody can tie up the site by sending addresses at domains whose name servers don't answer. Over the limit, an address isn't checked: nobody is stopped and no message is shown.
